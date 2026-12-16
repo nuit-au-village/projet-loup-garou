@@ -107,17 +107,22 @@ async function charger() {
   if (!salonId) { salon = null; render(); return; }
   if (chargeEnCours) { rechargerApres = true; return chargeEnCours; }
   chargeEnCours = (async () => {
+    // On note de quel salon il s'agit : si l'appareil a changé de salon pendant le chargement
+    // (quitter puis créer une nouvelle partie), les anciennes réponses sont ignorées.
+    const id = salonId;
     const [s, j, v] = await Promise.all([
-      sb.from("salons").select("*").eq("id", salonId).maybeSingle(),
-      sb.from("joueurs").select("*").eq("salon_id", salonId).order("cree_le"),
-      sb.from("votes").select("*").eq("salon_id", salonId).order("vote_le"),
+      sb.from("salons").select("*").eq("id", id).maybeSingle(),
+      sb.from("joueurs").select("*").eq("salon_id", id).order("cree_le"),
+      sb.from("votes").select("*").eq("salon_id", id).order("vote_le"),
     ]);
+    if (id !== salonId) { rechargerApres = !!salonId; return; }
     if (s.error || j.error || v.error) { bandeau("Connexion difficile : nouvel essai dans quelques secondes…"); return; }
     bandeau("");
     if (!s.data) { quitterLocal(); return; }
     salon = s.data; joueurs = j.data || []; votes = v.data || [];
-    if (estMJ()) { const h = await sb.from("historique").select("texte").eq("salon_id", salonId).order("id"); hist = (h.data || []).map(x => x.texte); } else hist = [];
+    if (estMJ()) { const h = await sb.from("historique").select("texte").eq("salon_id", id).order("id"); if (id !== salonId) return; hist = (h.data || []).map(x => x.texte); } else hist = [];
     await photosManquantes();
+    if (id !== salonId) return;
     if (salon.etat === "ferme") {
       const mj = estMJ(); quitterLocal();
       if (!mj) info("Salon fermé", "Le maître du jeu a fermé le salon. Merci d'avoir joué !");
@@ -143,7 +148,12 @@ function ecouter() {
     .subscribe(st => { if (st === "SUBSCRIBED") charger(); });
 }
 
-function entrerSalon(id) { salonId = id; localStorage.setItem("lg-salon", id); phaseVue = null; ecouter(); return charger(); }
+async function entrerSalon(id) {
+  salonId = id; localStorage.setItem("lg-salon", id); phaseVue = null;
+  salon = null; joueurs = []; votes = []; hist = [];  // on efface tout de suite l'ancien salon
+  ecouter(); await charger();
+  if (!salon || salon.id !== id) await charger();  // un ancien chargement était encore en cours
+}
 function quitterLocal() {
   localStorage.removeItem("lg-salon"); salonId = null; salon = null; joueurs = []; votes = []; hist = [];
   if (canal) { sb.removeChannel(canal); canal = null; }
@@ -362,7 +372,7 @@ $("mRelance").onclick = () => dlg("Êtes-vous sûr de vouloir relancer la partie
 $("rejouer").onclick = () => dlg("Êtes-vous sûr de vouloir relancer la partie ?", "Tout le monde retourne en salle d'attente avec les mêmes joueurs. Le maire, les votes et l'historique seront remis à zéro.", [["Oui, rejouer", () => act("nouvelle_partie", { p_salon: salonId, p_attente: true }), "main"], ["Non", null, "soft"]], true);
 const quitter = () => dlg("Êtes-vous sûr de vouloir quitter la partie ?", estMJ() ? "Vous êtes le MJ : si vous quittez, la partie s'arrête pour tous les joueurs et le salon est fermé." : "Vous sortirez du salon. Les autres joueurs continuent sans vous.",
   [["Oui, quitter", async () => { await sb.rpc("quitter_salon", { p_salon: salonId }); quitterLocal(); }, "main"], ["Non", null, "soft"]], true);
-$("mQuit").onclick = quitter; $("jQuit").onclick = quitter; $("fQuit").onclick = quitter;
+$("mQuit").onclick = quitter; $("aQuit").onclick = quitter; $("jQuit").onclick = quitter; $("fQuit").onclick = quitter;
 $("mBas").onclick = () => { const o = $("mHist"); o.scrollTo({ top: o.scrollHeight, behavior: "smooth" }); };
 $("tMJ").onclick = () => { rTab = "mj"; render(); }; $("tJ").onclick = () => { rTab = "joueur"; render(); };
 $("lienRegles").onclick = () => { rTab = null; };
