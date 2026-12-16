@@ -369,6 +369,7 @@ wSet("wMin", 1); wSet("wSec", 0);
 // ---------------------------------------------------------------- créer / rejoindre
 $("fCreer").onsubmit = async e => {
   e.preventDefault();
+  try { await assurerSession(); } catch (x) { return info("Création impossible", x.message); }
   const { data, error } = await sb.rpc("creer_salon", { p_nom: $("cNom").value, p_pseudo: $("cPseudo").value });
   if (error) return info("Création impossible", error.message);
   await entrerSalon(data[0].salon_id); location.hash = "attente";
@@ -394,12 +395,13 @@ $("fRej").onsubmit = async e => {
   e.preventDefault();
   const btn = e.submitter; if (btn) btn.disabled = true;
   try {
+    try { await assurerSession(); } catch (x) { $("rErr").textContent = x.message; return; }
     let chemin = "";
     if (photo) {
       const blob = await (await fetch(photo)).blob();
       chemin = `${uid}/photo-${Date.now()}.jpg`;
       const up = await sb.storage.from("photos").upload(chemin, blob, { contentType: "image/jpeg" });
-      if (up.error) { $("rErr").textContent = "La photo n'a pas pu être envoyée : " + up.error.message; return; }
+      if (up.error) { console.warn(up.error); $("rErr").textContent = "La photo n'a pas pu être envoyée. Rechargez la page puis réessayez."; return; }
     }
     const { data, error } = await sb.rpc("rejoindre_salon", { p_code: $("rCode").value, p_pseudo: $("rPseudo").value, p_photo: chemin });
     if (error) { $("rErr").textContent = error.message; return; }
@@ -410,14 +412,24 @@ $("fRej").onsubmit = async e => {
 };
 
 // ---------------------------------------------------------------- démarrage
-async function demarrer() {
+// Vérifie que l'appareil a toujours son identité invitée (elle peut expirer ou se perdre quand
+// le téléphone reste longtemps en veille) ; sinon il en reprend une avant d'envoyer quoi que ce soit.
+async function assurerSession() {
   let { data: { session } } = await sb.auth.getSession();
+  if (session && session.expires_at * 1000 < Date.now() + 60000) session = (await sb.auth.refreshSession()).data.session;
   if (!session) {
     const r = await sb.auth.signInAnonymously();
-    if (r.error) { $("charge").textContent = "Impossible de se connecter. Vérifiez votre connexion Internet puis rechargez la page."; return; }
+    if (r.error) throw new Error("Connexion impossible. Vérifiez votre connexion Internet puis réessayez.");
     session = r.data.session;
   }
   uid = session.user.id;
+  return session;
+}
+
+async function demarrer() {
+  sb.auth.onAuthStateChange((_e, s) => { if (s) uid = s.user.id; });
+  try { await assurerSession(); }
+  catch (e) { $("charge").textContent = "Impossible de se connecter. Vérifiez votre connexion Internet puis rechargez la page."; return; }
   const code = new URLSearchParams(location.search).get("code");
   if (code) { $("rCode").value = code.toUpperCase(); history.replaceState(null, "", location.pathname + "#rejoindre"); }
   if (salonId) { ecouter(); await charger(); } else render();
