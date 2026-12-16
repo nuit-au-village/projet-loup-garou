@@ -460,6 +460,13 @@ async function demarrer() {
   const code = new URLSearchParams(location.search).get("code");
   if (code) { $("rCode").value = code.toUpperCase(); history.replaceState(null, "", location.pathname + "#rejoindre"); }
   if (salonId) { ecouter(); await charger(); } else render();
+  // Lien d'invitation vers une AUTRE partie alors que l'appareil est encore dans un salon :
+  // on propose de quitter l'ancien pour rejoindre le nouveau (le lien est prioritaire).
+  if (code && salon && salon.code.toUpperCase() !== code.trim().toUpperCase()) {
+    const ancien = salonId;
+    dlg("Rejoindre la nouvelle partie ?", `Vous êtes encore dans le salon « ${salon.nom} ». Pour rejoindre la partie où l'on vous invite, cet appareil doit d'abord le quitter.` + (estMJ() ? " Vous en êtes le MJ : il sera fermé pour tous ses joueurs." : ""),
+      [["Quitter et rejoindre", async () => { await sb.rpc("quitter_salon", { p_salon: ancien }); quitterLocal(); $("rCode").value = code.trim().toUpperCase(); location.hash = "rejoindre"; }, "main"], ["Rester dans mon salon", null, "soft"]], true);
+  }
   setInterval(() => { if (!document.hidden && salonId) charger(); }, 20000);  // filet de sécurité
   document.addEventListener("visibilitychange", () => { if (!document.hidden && salonId) charger(); });  // retour de veille
   addEventListener("online", () => { if (salonId) charger(); });
