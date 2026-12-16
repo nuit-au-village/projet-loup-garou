@@ -225,6 +225,14 @@ body.sky main{padding-bottom:30vh}body.sky footer{background:#16131de6}
 @keyframes fondu{from{opacity:0}}
 @keyframes boite{from{opacity:0;transform:scale(.85) translateY(20px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Vignettes des joueurs agrandies (demande de Lionel, 16/12/2026) */
+.players{gap:12px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.p{gap:14px;padding:12px 14px}
+.av{width:72px;height:72px;font-size:22px}
+.nm{font-size:18px}.st{font-size:14px}
+button.p{min-height:96px}
+.mini{width:34px;height:34px;font-size:12px}
+@media(max-width:480px){.players{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.p{gap:10px;padding:10px}.av{width:60px;height:60px;font-size:19px}.nm{font-size:16px}}
 </style>
 </head>
 <body>
