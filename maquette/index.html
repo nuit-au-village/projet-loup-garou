@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette Loup-Garou</title>
+<meta name="claude:search" content="Maquette navigable d'un assistant de partie de Loup-Garou pour un maître du jeu et ses joueurs. On y parcourt l'accueil, la création et l'accès à un salon, la salle d'attente, les vues joueur et maître du jeu avec jour et nuit, votes et maire, puis la fin de partie. Ambiance de village médiéval de nuit, sobre et moderne, avec des données fictives.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#16131d;--card:#221d2c;--line:#3a3247;--ink:#efe7d6;--mute:#b8ad9a;--moss:#4f7a62;--acc:#d14b4b;--sky1:#1c2140;--sky2:#3b2d4f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(32px,6vw,52px)}h2{font-size:clamp(24px,4vw,34px)}h3{font-size:19px}
+a{color:var(--ink)}
+.demo{background:var(--acc);color:#fff;text-align:center;font-size:14px;padding:6px 12px}
+header{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;padding:12px clamp(16px,4vw,40px);border-bottom:1px solid var(--line)}
+header .logo{font-family:Cinzel,serif;font-weight:700;font-size:20px;text-decoration:none}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav a{padding:8px 10px;border-radius:8px;text-decoration:none;font-size:15px;color:var(--mute)}
+nav a[aria-current]{background:var(--card);color:var(--ink)}
+main{max-width:1240px;margin:0 auto;padding:clamp(16px,4vw,40px)}
+section[data-v]{display:none}section[data-v].on{display:block;animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+button,.btn{font:inherit;font-weight:700;min-height:48px;padding:10px 22px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button.main,.btn.main{background:var(--acc);border-color:var(--acc);color:#fff}
+button.soft{border-color:var(--line);background:var(--card)}
+button:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:3px solid #f2c94c;outline-offset:2px}
+input,select{font:inherit;font-size:16px;min-height:48px;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#120f18;color:var(--ink)}
+label{display:block;font-weight:600;margin:14px 0 6px}
+.hint{color:var(--mute);font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,26px)}
+.grid2{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.form{max-width:560px}
+/* accueil */
+.hero{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));align-items:center}
+.hero p{font-size:19px;color:var(--mute);max-width:34em}
+.scene{border-radius:20px;overflow:hidden;aspect-ratio:4/3;background:linear-gradient(var(--sky1),var(--sky2));position:relative}
+.scene svg{width:100%;height:100%;display:block}
+/* joueurs */
+.players{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));list-style:none;padding:0;margin:0}
+.p{display:flex;gap:10px;align-items:center;background:#120f18;border:1px solid var(--line);border-radius:12px;padding:10px;position:relative}
+.p.dead{opacity:.45}.p.dead .nm{text-decoration:line-through}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;flex:none;color:#16131d}
+.nm{font-weight:600;line-height:1.2}.st{font-size:13px;color:var(--mute)}
+.mjc{border:2px solid transparent;box-shadow:0 0 18px #c9a24a40;background:linear-gradient(135deg,#2a2213,#17130b) padding-box,linear-gradient(135deg,#7a5a14,#e9c66a 28%,#a97a22 50%,#f8e3a0 72%,#8c6619) border-box;margin-bottom:12px}.mjc .av{background:linear-gradient(135deg,#7a5a14,#e9c66a 28%,#a97a22 50%,#f8e3a0 72%,#8c6619)!important;box-shadow:0 0 0 2px #17130b,0 0 0 4px #c9a24a}.mjc .st{color:#e3c477}.mjt{margin-left:auto;background:linear-gradient(135deg,#7a5a14,#e9c66a 28%,#a97a22 50%,#f8e3a0 72%,#8c6619);box-shadow:inset 0 1px 0 #fff6,0 1px 3px #0008;color:#1b160d;font-family:Cinzel,serif;font-weight:700;border-radius:8px;padding:2px 10px}
+.wheels{display:flex;gap:16px;justify-content:center;background:#120f18;border-radius:14px;padding:8px;position:relative}.wheels::before{content:"";position:absolute;left:8px;right:8px;top:50%;height:44px;margin-top:-22px;background:#ffffff14;border-radius:10px;pointer-events:none}
+.wcol{display:flex;align-items:center;gap:6px}.wcol span{color:var(--mute);font-weight:600}
+.wheel{height:132px;width:80px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;text-align:center;-webkit-mask:linear-gradient(transparent,#000 35%,#000 65%,transparent);mask:linear-gradient(transparent,#000 35%,#000 65%,transparent)}.wheel::-webkit-scrollbar{display:none}
+.wbt{display:flex;flex-direction:column;align-items:center;gap:4px}button.wb{min-height:36px;width:80px;padding:0;border:1px solid var(--line);background:#1d1826;font-size:22px;border-radius:10px}
+.wheel div.sel{color:#fff;font-weight:700}.wheel div{cursor:pointer;color:var(--mute);height:44px;line-height:44px;scroll-snap-align:center;font-size:24px;font-variant-numeric:tabular-nums}.wheel .pad{scroll-snap-align:none}
+button.vert{background:#2e9e5b;border-color:#2e9e5b;color:#fff}
+#sky{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .6s}#sky.on{opacity:1}
+#sky div{position:absolute;inset:0;transition:opacity 1.8s}
+#sky .n{background:radial-gradient(circle at 80% 15%,#efe7d633 0 40px,transparent 120px),radial-gradient(1px 1px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 60% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 40% 60%,#fff,transparent),radial-gradient(1px 1px at 85% 45%,#fff,transparent),linear-gradient(#0c1030,#2b2045)}
+#sky .d{background:radial-gradient(circle at 80% 15%,#fff6c8 0 40px,#ffd36b44 70px,transparent 160px),linear-gradient(#8fc6ea,#f6d99a 70%,#e9a66b);opacity:0}
+#sky.day .d{opacity:1}
+body.sky{background:transparent}body.sky header{background:#16131dd9}body.sky main .card{background:#1a1626e6}
+.jtime{margin-top:20px;text-align:center}.jtime .timer{font-size:clamp(48px,12vw,80px);line-height:1.1}
+.jvote.open{border:2px solid var(--acc);box-shadow:0 0 24px #d14b4b44}.jvote h2{margin-bottom:.3em}
+.chips{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px;min-height:0}.chips:empty{display:none}
+.mini{width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;font-size:10px;font-weight:700;color:#16131d;box-shadow:0 0 0 2px #16131d;background-size:cover;background-position:center}
+.mini.auto{box-shadow:0 0 0 2px #f2c94c}.nbv{margin-left:auto;font-weight:700;color:var(--acc);font-size:15px}
+.avote{position:absolute;top:-8px;left:-6px;background:var(--moss);color:#fff;font-size:11px;font-weight:700;border-radius:20px;padding:1px 7px}
+.p{flex-wrap:wrap}
+.aide{background:#f2c94c;color:#16131d;border-radius:10px;padding:10px 14px;font-weight:600}
+.opt{display:flex;gap:14px;align-items:center;justify-content:space-between;background:#120f18;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+button.sw{flex:none;width:64px;min-height:36px;height:36px;padding:0;border-radius:36px;border:0;background:#5a5266;position:relative;justify-content:flex-start}
+button.sw span{position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .2s}
+button.sw[aria-checked=true]{background:#2e9e5b}button.sw[aria-checked=true] span{left:32px}
+.dn-row{display:flex;gap:16px;align-items:center}
+.dn{display:inline-block;position:relative;flex:none;width:132px;height:64px;min-height:64px;padding:0;border:0;border-radius:64px;overflow:hidden;cursor:pointer;background:#6cb8e6;box-shadow:inset 0 3px 8px #0006;transition:background .8s}
+.dn[aria-checked=true]{background:#141a3c}
+.dn-sky i{position:absolute;display:block;transition:all .8s}
+.dn-sky .st1,.dn-sky .st2,.dn-sky .st3{width:4px;height:4px;border-radius:50%;background:#fff;opacity:0;transform:translateY(10px)}
+.st1{left:22px;top:16px}.st2{left:44px;top:38px;width:3px!important;height:3px!important}.st3{left:62px;top:14px}
+.dn[aria-checked=true] .st1,.dn[aria-checked=true] .st2,.dn[aria-checked=true] .st3{opacity:1;transform:none}
+.dn-sky .cl1,.dn-sky .cl2{background:#fff;border-radius:20px;opacity:.9}
+.cl1{width:34px;height:12px;left:70px;top:38px;box-shadow:10px -6px 0 2px #fff}.cl2{width:22px;height:8px;left:92px;top:18px;opacity:.7!important}
+.dn[aria-checked=true] .cl1,.dn[aria-checked=true] .cl2{transform:translateX(60px);opacity:0!important}
+.dn-knob{position:absolute;top:6px;left:6px;width:52px;height:52px;border-radius:50%;background:#ffd84d;box-shadow:0 0 0 6px #ffd84d33,0 0 24px #ffd84d;transition:left .8s cubic-bezier(.6,-0.3,.3,1.3),background .8s,box-shadow .8s,transform .8s}
+.dn[aria-checked=true] .dn-knob{left:74px;background:#e8e4d8;box-shadow:inset -10px -4px 0 #c9c3b2,0 0 18px #e8e4d888;transform:rotate(-30deg)}
+.dn-crater{position:absolute;width:10px;height:10px;border-radius:50%;background:#c9c3b2;top:12px;left:24px;opacity:0;transition:opacity .8s;box-shadow:-8px 16px 0 -2px #c9c3b2}
+.dn[aria-checked=true] .dn-crater{opacity:1}
+#voile{position:fixed;inset:0;z-index:20;pointer-events:none;display:grid;place-items:center;opacity:0;font-family:Cinzel,serif;font-size:clamp(28px,6vw,56px);color:#fff;text-shadow:0 2px 20px #000}
+#voile.go{animation:voile 2.4s ease}.dn.big{transform:scale(1.6);margin:20px 0}
+@keyframes voile{0%{opacity:0}12%{opacity:1}80%{opacity:1}100%{opacity:0}}
+.p.choisi{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.jres{border:1px solid #c9a24a66;background:radial-gradient(120% 90% at 50% 0%,#c9a24a1f,transparent 60%),var(--card)!important;text-align:center}
+.rlab{margin:0 0 14px;color:#e3c477;font-family:Cinzel,serif;font-size:15px;letter-spacing:.04em}
+.rtops{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:18px 26px}
+.rtop{display:flex;flex-direction:column;align-items:center;gap:8px}
+.rbig{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;font-size:28px;font-weight:700;color:#16131d;background-size:cover;background-position:center;box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--acc),0 0 30px #d14b4b55}
+.rname{font-family:Cinzel,serif;font-size:clamp(24px,5vw,32px);font-weight:700;line-height:1.1}
+.rvx{color:var(--acc);font-weight:700}
+.rtop .chips{justify-content:center;margin-top:6px}
+.rvs{font-family:Cinzel,serif;color:var(--mute);font-size:18px;font-style:italic}
+.rsuite{margin:16px auto 0;max-width:30em;color:var(--ink);font-style:italic}
+.rrest{margin:22px auto 0;max-width:520px;border-top:1px solid var(--line);padding-top:12px;text-align:start}
+.rrow{display:flex;align-items:center;gap:10px;padding:6px 0}.rrn{font-weight:600}.rrv{margin-left:auto;color:var(--mute);font-weight:700}
+.rnote{margin:14px 0 0}
+.dot{width:18px;height:18px;border-radius:50%;background:#050407;box-shadow:0 0 0 2px #3a3247;display:inline-block}
+.st.ok{color:#5fd38a;font-weight:700}.st.ko{color:#ff6b6b;font-weight:700}
+.cap{margin-left:auto;align-self:center;background:repeating-linear-gradient(100deg,#0000 0 6px,#3b220f22 6px 7px,#0000 7px 13px),linear-gradient(180deg,#a8723f,#7a4b24 55%,#5e381a);color:#f3e2c4;text-shadow:0 1px 1px #2a1608;border:1px solid #3e240f;font-family:Cinzel,serif;font-weight:700;font-size:13px;border-radius:8px;padding:1px 9px;box-shadow:inset 0 1px 0 #fff6,0 1px 3px #0008}
+.p.maire{border:2px solid #8a5a2e;box-shadow:inset 0 0 0 1px #3e240f,0 0 10px #8a5a2e33}
+button.p{width:100%;text-align:start;font-weight:400;min-height:60px;justify-content:flex-start}
+button.p[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.code{font-family:Cinzel,serif;font-size:32px;letter-spacing:.12em}
+/* phase */
+.phase{border-radius:20px;padding:22px;position:relative;overflow:hidden;transition:background 1.2s;min-height:150px;display:flex;flex-direction:column;justify-content:flex-end}
+.phase.night{background:linear-gradient(160deg,#1c2140,#3b2d4f);color:#efe7d6}
+.phase.day{background:linear-gradient(160deg,#f6d99a,#e9a66b);color:#2a1d14}
+.orb{position:absolute;right:24px;top:18px;width:64px;height:64px;border-radius:50%;transition:all 1.2s}
+.night .orb{background:#efe7d6;box-shadow:0 0 40px #efe7d688}
+.day .orb{background:#fff3c4;box-shadow:0 0 50px #ffd36b}
+.phase h2{margin:0}.phase .act{font-size:18px;font-weight:600;padding-right:84px}
+.timer{font-family:Cinzel,serif;font-size:28px}
+.timer.zero{color:var(--acc);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.3}}
+.paused{background:#f2c94c;color:#16131d;border-radius:10px;padding:8px 14px;font-weight:700;margin-bottom:12px}
+ol.hist{padding-left:20px;margin:0}ol.hist li{margin:4px 0}
+.bar{height:26px;background:#120f18;border-radius:6px;overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.tag{display:inline-block;background:var(--moss);color:#fff;border-radius:20px;padding:2px 10px;font-size:13px;font-weight:600}
+.dlg{position:fixed;inset:0;background:#000a;display:none;place-items:center;padding:16px;z-index:9}
+.dlg.on{display:grid}.dlg .card{max-width:440px}
+footer{border-top:1px solid var(--line);padding:20px clamp(16px,4vw,40px);color:var(--mute);font-size:14px;text-align:center}
+
+/* ===== animations ===== */
+button,.btn{transition:transform .15s,box-shadow .25s,background .25s,border-color .25s,filter .2s}
+button:not(:disabled):hover,.btn:hover{transform:translateY(-2px);box-shadow:0 6px 18px #0006}
+button:not(:disabled):active,.btn:active{transform:translateY(0) scale(.96);box-shadow:none}
+button.main,.btn.main{position:relative;overflow:hidden}
+button.main::after,.btn.main::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,#ffffff40,transparent);transform:skewX(-20deg);animation:reflet 4.5s ease-in-out infinite}
+@keyframes reflet{0%,70%{left:-60%}100%{left:130%}}
+button.p:not(:disabled):hover{transform:translateY(-3px);box-shadow:0 8px 20px #0007}
+nav a{transition:background .25s,color .25s}nav a:hover{color:var(--ink);background:#ffffff0d}
+header .logo{animation:lueur 5s ease-in-out infinite}
+@keyframes lueur{50%{text-shadow:0 0 14px #e9c66a88}}
+.card{transition:transform .25s,box-shadow .25s,border-color .25s}
+.p{transition:transform .25s,box-shadow .3s,border-color .3s,opacity .5s}
+.ent{animation:monte .55s cubic-bezier(.2,.8,.3,1.2) backwards}
+@keyframes monte{from{opacity:0;transform:translateY(18px) scale(.97)}}
+section[data-v].on h1,section[data-v].on h2:first-child{animation:titre .7s ease backwards}
+@keyframes titre{from{opacity:0;letter-spacing:.25em;filter:blur(4px)}}
+/* accueil : scène vivante */
+.scene .etoile{animation:scint 3s ease-in-out infinite}.scene .etoile:nth-child(2){animation-delay:.7s}.scene .etoile:nth-child(3){animation-delay:1.4s}.scene .etoile:nth-child(4){animation-delay:2.1s}.scene .etoile:nth-child(5){animation-delay:1s}
+@keyframes scint{50%{opacity:.15}}
+.scene .halo{animation:halo 4s ease-in-out infinite;transform-origin:300px 80px}
+@keyframes halo{50%{opacity:.2;transform:scale(1.15)}}
+.scene .lune{animation:flotte 8s ease-in-out infinite}
+@keyframes flotte{50%{transform:translateY(-6px)}}
+.scene .fen{animation:fenetre 6s steps(1) infinite}.scene .fen2{animation-delay:2.5s}
+@keyframes fenetre{0%,100%{opacity:1}40%{opacity:.4}45%{opacity:1}80%{opacity:.7}}
+.scene .brume{animation:brume 18s linear infinite}
+@keyframes brume{from{transform:translateX(-400px)}to{transform:translateX(400px)}}
+.scene .filante{animation:filante 7s ease-in infinite;opacity:0}
+@keyframes filante{0%,85%{opacity:0;transform:translate(0,0)}88%{opacity:1}100%{opacity:0;transform:translate(-160px,70px)}}
+.scene .yeux{transform-box:fill-box;transform-origin:center;animation:cligne 5s infinite,brille 2.5s ease-in-out infinite}
+@keyframes cligne{0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.1)}}
+@keyframes brille{50%{opacity:.75}}
+.scene .geant{filter:drop-shadow(0 0 2px #8a93a0) drop-shadow(0 0 10px #1d2230);animation:geant 16s ease-in-out infinite;transform-box:view-box;transform-origin:200px 300px}
+@keyframes geant{0%,10%{opacity:0;transform:translateY(40px) scale(.92)}24%,68%{opacity:1;transform:none}80%,100%{opacity:0;transform:translateY(40px) scale(.92)}}
+.scene .main{animation:tire 2.4s ease-in-out infinite}.scene .md{animation-delay:1.2s}
+@keyframes tire{50%{transform:translateY(-4px)}}
+.scene .fils{opacity:.35;animation:fil 2.4s ease-in-out infinite}
+@keyframes fil{50%{opacity:.6}}
+#sky .pays{top:auto;height:46vh;min-height:220px;transition:none;will-change:transform}#sky .pays svg{width:100%;height:100%;display:block}
+#sky .vil{opacity:0;transform:translateX(100%)}#sky.day .vil{opacity:1;transform:none}
+#sky .foret{opacity:1}#sky.day .foret{opacity:0;transform:translateX(100%)}
+#sky .pays.entre{animation:entreG 2.2s cubic-bezier(.65,0,.35,1) both}#sky .pays.sort{animation:sortD 2.2s cubic-bezier(.65,0,.35,1) both}
+@keyframes entreG{from{opacity:1;transform:translateX(-100%)}to{opacity:1;transform:none}}@keyframes sortD{from{opacity:1;transform:none}to{opacity:1;transform:translateX(100%)}}
+#sky .moulin{animation:moulin 14s linear infinite}@keyframes moulin{to{transform:rotate(360deg)}}
+#sky .drapeau{transform-box:fill-box;transform-origin:left center;animation:drapeau 1.6s ease-in-out infinite}@keyframes drapeau{50%{transform:skewY(8deg) scaleX(.9)}}
+body.sky main{padding-bottom:30vh}body.sky footer{background:#16131de6}
+#sky .foret>.paire,#sky .foret>.luc,#sky .brumes{position:absolute;inset:auto}
+#sky .brumes{inset:auto 0 0 0;height:60%;overflow:hidden;pointer-events:none}
+#sky .brumes span{position:absolute;bottom:20%;left:-40%;width:90%;height:22%;border-radius:50%;background:radial-gradient(closest-side,#c9cff026,transparent);animation:brumeH 30s ease-in-out infinite alternate;will-change:transform}
+#sky .brumes span+span{bottom:2%;left:30%;animation-duration:38s;animation-direction:alternate-reverse}
+@keyframes brumeH{to{transform:translateX(60%)}}
+#sky .luc{width:4px;height:4px;border-radius:50%;background:#f6eb98;box-shadow:0 0 6px 2px #f2e68a88;opacity:0;will-change:transform,opacity;animation:lucV 7s ease-in-out infinite,lucO 4s ease-in-out infinite}
+@keyframes lucV{0%,100%{transform:translate(0,0)}33%{transform:translate(10px,-14px)}66%{transform:translate(-8px,-6px)}}
+@keyframes lucO{0%,100%{opacity:.1}50%{opacity:.95}}
+#sky .paire{--cyc:28s;display:flex;gap:calc(9px*var(--s));opacity:0;will-change:transform,opacity;animation:regard 28s ease-in-out infinite;transform:scale(var(--s))}
+#sky .paire::before{content:"";position:absolute;left:-14px;right:-14px;top:-12px;bottom:-12px;border-radius:50%;background:radial-gradient(closest-side,#ff1e1e59,#ff1e1e1a 60%,transparent)}
+#sky .paire i{position:relative;display:block;width:14px;height:6px;background:linear-gradient(#ffb199,#ff2a1f 45%,#c40d0d);clip-path:polygon(0 0,100% 38%,88% 100%,18% 85%);animation:cligneO var(--cyc) infinite;animation-delay:inherit}
+#sky .paire i+i{clip-path:polygon(0 38%,100% 0,82% 85%,12% 100%)}
+#sky .paire i::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2.5px;margin-left:-1.25px;border-radius:2px;background:#1a0303;animation:pupille var(--cyc) ease-in-out infinite;animation-delay:inherit}
+@keyframes pupille{0%,3%,11%,100%{transform:none}5%,6.5%{transform:translateX(-3px)}8%,9.5%{transform:translateX(3px)}}
+@keyframes regard{0%{opacity:0;transform:scale(var(--s)) translateX(0)}2%{opacity:1}6%{transform:scale(var(--s)) translateX(-3px)}9%{transform:scale(var(--s)) translateX(3px)}11%{opacity:1;transform:scale(var(--s)) translateX(0)}13%,100%{opacity:0;transform:scale(var(--s)) translateX(0)}}
+@keyframes cligneO{0%,4%,5.2%,100%{height:6px;margin-top:0}4.6%{height:1px;margin-top:2.5px}}
+/* joueurs et votes */
+.mjc{background-size:100% 100%,200% 200%!important;animation:or 6s linear infinite}
+@keyframes or{to{background-position:0 0,200% 200%}}
+.mini.neu,.dot.neu{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(0) rotate(-40deg);opacity:0}}
+.nbv{display:inline-block}.nbv.neu{animation:pop .4s ease}
+.jvote.open{animation:appel 2.2s ease-in-out infinite}
+@keyframes appel{50%{box-shadow:0 0 40px #d14b4b88}}
+.revele{animation:revele .8s cubic-bezier(.2,.8,.3,1.2)}
+.revele .rbig{animation:rbig 1s .25s cubic-bezier(.3,1.5,.5,1) backwards}
+.revele .rname,.revele .rvx{animation:monte .6s .5s ease backwards}
+.revele .rrest,.revele .rsuite,.revele .rnote{animation:monte .6s .8s ease backwards}
+@keyframes revele{from{opacity:0;transform:scale(.92);filter:blur(6px)}}
+@keyframes rbig{from{transform:scale(0)}}
+.rbig{animation:battement 2.6s 1.4s ease-in-out infinite}
+@keyframes battement{50%{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--acc),0 0 46px #d14b4b99}}
+.st.ok,.st.ko{transition:color .4s}
+/* phase jour/nuit */
+.phase .orb{animation:flotte 6s ease-in-out infinite}
+.night .orb{animation:flotte 6s ease-in-out infinite,lunelueur 4s ease-in-out infinite}
+@keyframes lunelueur{50%{box-shadow:0 0 60px #efe7d6aa}}
+.day .orb{animation:flotte 6s ease-in-out infinite,soleil 3s ease-in-out infinite}
+@keyframes soleil{50%{box-shadow:0 0 80px #ffd36b,0 0 0 10px #fff3c422}}
+#voile.go{animation:voile 2.4s ease,voiletxt 2.4s ease}
+@keyframes voiletxt{0%{letter-spacing:.4em}30%,100%{letter-spacing:.05em}}
+.timer{transition:color .3s}
+/* fenêtre de confirmation */
+.dlg.on{animation:fondu .25s ease}.dlg.on .card{animation:boite .35s cubic-bezier(.3,1.4,.5,1)}
+@keyframes fondu{from{opacity:0}}
+@keyframes boite{from{opacity:0;transform:scale(.85) translateY(20px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="sky" aria-hidden="true"><div class="n"></div><div class="d"></div><div class="pays foret"><svg viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice"><path d="M0 220 Q300 190 600 215 T1200 200 V400 H0Z" fill="#1d2550" opacity=".6"/><path d="M-38 158 L-26 183 L-33 183 L-15 208 L-28 208 L-3 233 L-22 233 L8 258 L-32 268 L-44 268 L-84 258 L-54 233 L-73 233 L-48 208 L-61 208 L-43 183 L-50 183Z" fill="#232c5c"/><path d="M13 178 L23 199 L17 199 L32 219 L22 219 L42 240 L26 240 L51 261 L18 269 L8 269 L-25 261 L0 240 L-16 240 L4 219 L-6 219 L9 199 L3 199Z" fill="#232c5c"/><path d="M47 148 L59 174 L52 174 L71 200 L58 200 L83 226 L63 226 L95 253 L53 263 L41 263 L-1 253 L31 226 L11 226 L36 200 L23 200 L42 174 L35 174Z" fill="#232c5c"/><path d="M71 178 L81 199 L75 199 L91 221 L80 221 L101 242 L84 242 L110 263 L76 272 L66 272 L32 263 L58 242 L41 242 L62 221 L51 221 L67 199 L61 199Z" fill="#232c5c"/><path d="M92 163 L103 186 L97 186 L114 210 L102 210 L124 233 L107 233 L135 257 L97 266 L87 266 L49 257 L77 233 L60 233 L82 210 L70 210 L87 186 L81 186Z" fill="#232c5c"/><path d="M138 137 L152 168 L144 168 L166 198 L151 198 L181 229 L157 229 L195 260 L145 272 L131 272 L81 260 L119 229 L95 229 L125 198 L110 198 L132 168 L124 168Z" fill="#232c5c"/><path d="M178 136 L191 165 L184 165 L204 193 L190 193 L218 222 L196 222 L231 251 L184 262 L172 262 L125 251 L160 222 L138 222 L166 193 L152 193 L172 165 L165 165Z" fill="#232c5c"/><path d="M221 157 L233 182 L226 182 L244 207 L231 207 L256 233 L237 233 L268 258 L227 268 L215 268 L174 258 L205 233 L186 233 L211 207 L198 207 L216 182 L209 182Z" fill="#232c5c"/><path d="M256 180 L265 200 L260 200 L275 221 L265 221 L284 241 L269 241 L294 262 L261 270 L251 270 L218 262 L243 241 L228 241 L247 221 L237 221 L252 200 L247 200Z" fill="#232c5c"/><path d="M293 159 L304 183 L298 183 L315 207 L303 207 L326 231 L308 231 L337 254 L298 264 L288 264 L249 254 L278 231 L260 231 L283 207 L271 207 L288 183 L282 183Z" fill="#232c5c"/><path d="M323 142 L335 169 L329 169 L348 196 L334 196 L360 223 L340 223 L373 250 L329 261 L317 261 L273 250 L306 223 L286 223 L312 196 L298 196 L317 169 L311 169Z" fill="#232c5c"/><path d="M373 148 L385 175 L379 175 L398 202 L384 202 L410 228 L390 228 L423 255 L379 266 L367 266 L323 255 L356 228 L336 228 L362 202 L348 202 L367 175 L361 175Z" fill="#232c5c"/><path d="M420 148 L432 174 L425 174 L444 201 L431 201 L457 227 L436 227 L469 253 L426 264 L414 264 L371 253 L404 227 L383 227 L409 201 L396 201 L415 174 L408 174Z" fill="#232c5c"/><path d="M476 148 L488 174 L481 174 L500 200 L487 200 L512 226 L492 226 L524 253 L482 263 L470 263 L428 253 L460 226 L440 226 L465 200 L452 200 L471 174 L464 174Z" fill="#232c5c"/><path d="M513 153 L524 177 L518 177 L535 202 L523 202 L547 226 L528 226 L558 250 L518 260 L508 260 L468 250 L498 226 L479 226 L503 202 L491 202 L508 177 L502 177Z" fill="#232c5c"/><path d="M564 157 L575 180 L569 180 L586 204 L574 204 L596 227 L579 227 L607 251 L569 260 L559 260 L521 251 L549 227 L532 227 L554 204 L542 204 L559 180 L553 180Z" fill="#232c5c"/><path d="M602 171 L612 192 L606 192 L621 213 L611 213 L631 234 L615 234 L641 255 L607 263 L597 263 L563 255 L589 234 L573 234 L593 213 L583 213 L598 192 L592 192Z" fill="#232c5c"/><path d="M630 168 L641 192 L635 192 L652 216 L640 216 L663 240 L645 240 L675 264 L635 274 L625 274 L585 264 L615 240 L597 240 L620 216 L608 216 L625 192 L619 192Z" fill="#232c5c"/><path d="M673 127 L688 160 L680 160 L703 192 L687 192 L718 224 L693 224 L733 257 L680 270 L666 270 L613 257 L653 224 L628 224 L659 192 L643 192 L666 160 L658 160Z" fill="#232c5c"/><path d="M705 168 L715 189 L709 189 L725 211 L714 211 L735 232 L718 232 L744 253 L710 262 L700 262 L666 253 L692 232 L675 232 L696 211 L685 211 L701 189 L695 189Z" fill="#232c5c"/><path d="M731 177 L740 197 L735 197 L750 218 L740 218 L759 238 L744 238 L769 259 L736 267 L726 267 L693 259 L718 238 L703 238 L722 218 L712 218 L727 197 L722 197Z" fill="#232c5c"/><path d="M785 142 L799 171 L791 171 L812 201 L797 201 L826 230 L803 230 L839 259 L792 271 L778 271 L731 259 L767 230 L744 230 L773 201 L758 201 L779 171 L771 171Z" fill="#232c5c"/><path d="M822 132 L837 164 L829 164 L852 197 L836 197 L867 230 L842 230 L882 262 L829 275 L815 275 L762 262 L802 230 L777 230 L808 197 L792 197 L815 164 L807 164Z" fill="#232c5c"/><path d="M870 171 L881 194 L875 194 L891 217 L880 217 L902 240 L884 240 L912 263 L875 272 L865 272 L828 263 L856 240 L838 240 L860 217 L849 217 L865 194 L859 194Z" fill="#232c5c"/><path d="M920 121 L936 155 L927 155 L951 188 L934 188 L967 222 L941 222 L982 256 L927 269 L913 269 L858 256 L899 222 L873 222 L906 188 L889 188 L913 155 L904 155Z" fill="#232c5c"/><path d="M972 131 L986 162 L978 162 L1001 193 L985 193 L1015 224 L991 224 L1029 255 L979 267 L965 267 L915 255 L953 224 L929 224 L959 193 L943 193 L966 162 L958 162Z" fill="#232c5c"/><path d="M994 133 L1008 163 L1000 163 L1022 193 L1007 193 L1036 224 L1013 224 L1050 254 L1001 266 L987 266 L938 254 L975 224 L952 224 L981 193 L966 193 L988 163 L980 163Z" fill="#232c5c"/><path d="M1046 146 L1058 172 L1051 172 L1070 199 L1057 199 L1083 225 L1062 225 L1095 251 L1052 262 L1040 262 L997 251 L1030 225 L1009 225 L1035 199 L1022 199 L1041 172 L1034 172Z" fill="#232c5c"/><path d="M1065 171 L1075 192 L1069 192 L1084 213 L1074 213 L1094 234 L1078 234 L1104 255 L1070 263 L1060 263 L1026 255 L1052 234 L1036 234 L1056 213 L1046 213 L1061 192 L1055 192Z" fill="#232c5c"/><path d="M1116 130 L1130 161 L1122 161 L1145 192 L1129 192 L1159 223 L1135 223 L1174 255 L1123 267 L1109 267 L1058 255 L1097 223 L1073 223 L1103 192 L1087 192 L1110 161 L1102 161Z" fill="#232c5c"/><path d="M1158 131 L1173 163 L1165 163 L1188 196 L1171 196 L1203 228 L1178 228 L1218 260 L1165 273 L1151 273 L1098 260 L1138 228 L1113 228 L1145 196 L1128 196 L1151 163 L1143 163Z" fill="#232c5c"/><path d="M1214 146 L1227 174 L1220 174 L1240 202 L1226 202 L1253 230 L1231 230 L1266 258 L1220 269 L1208 269 L1162 258 L1197 230 L1175 230 L1202 202 L1188 202 L1208 174 L1201 174Z" fill="#232c5c"/><path d="M-38 175 L-22 209 L-31 209 L-7 243 L-24 243 L9 277 L-17 277 L25 310 L-30 324 L-46 324 L-101 310 L-59 277 L-85 277 L-52 243 L-69 243 L-45 209 L-54 209Z" fill="#161c42"/><path d="M36 167 L52 202 L43 202 L69 237 L51 237 L85 273 L58 273 L101 308 L44 322 L28 322 L-29 308 L14 273 L-13 273 L21 237 L3 237 L29 202 L20 202Z" fill="#161c42"/><path d="M75 192 L88 221 L81 221 L102 250 L87 250 L115 279 L93 279 L129 308 L81 320 L69 320 L21 308 L57 279 L35 279 L63 250 L48 250 L69 221 L62 221Z" fill="#161c42"/><path d="M134 183 L150 217 L141 217 L166 252 L148 252 L182 286 L155 286 L197 320 L142 334 L126 334 L71 320 L113 286 L86 286 L120 252 L102 252 L127 217 L118 217Z" fill="#161c42"/><path d="M167 169 L183 204 L174 204 L200 240 L182 240 L216 275 L189 275 L233 311 L175 325 L159 325 L101 311 L145 275 L118 275 L152 240 L134 240 L160 204 L151 204Z" fill="#161c42"/><path d="M237 193 L251 223 L243 223 L265 253 L249 253 L278 282 L256 282 L292 312 L244 324 L230 324 L182 312 L218 282 L196 282 L225 253 L209 253 L231 223 L223 223Z" fill="#161c42"/><path d="M280 172 L297 209 L288 209 L314 246 L295 246 L331 282 L303 282 L348 319 L288 334 L272 334 L212 319 L257 282 L229 282 L265 246 L246 246 L272 209 L263 209Z" fill="#161c42"/><path d="M354 129 L374 173 L363 173 L395 218 L372 218 L415 262 L382 262 L436 306 L364 324 L344 324 L272 306 L326 262 L293 262 L336 218 L313 218 L345 173 L334 173Z" fill="#161c42"/><path d="M381 170 L398 208 L389 208 L416 245 L397 245 L433 282 L404 282 L450 320 L389 335 L373 335 L312 320 L358 282 L329 282 L365 245 L346 245 L373 208 L364 208Z" fill="#161c42"/><path d="M435 124 L456 169 L444 169 L476 213 L454 213 L497 258 L463 258 L517 302 L445 320 L425 320 L353 302 L407 258 L373 258 L416 213 L394 213 L426 169 L414 169Z" fill="#161c42"/><path d="M500 207 L513 236 L506 236 L527 265 L512 265 L540 294 L518 294 L554 323 L506 335 L494 335 L446 323 L482 294 L460 294 L488 265 L473 265 L494 236 L487 236Z" fill="#161c42"/><path d="M561 195 L575 224 L567 224 L588 254 L573 254 L602 283 L579 283 L615 312 L568 324 L554 324 L507 312 L543 283 L520 283 L549 254 L534 254 L555 224 L547 224Z" fill="#161c42"/><path d="M611 206 L624 234 L617 234 L637 263 L623 263 L650 291 L629 291 L664 320 L617 331 L605 331 L558 320 L593 291 L572 291 L599 263 L585 263 L605 234 L598 234Z" fill="#161c42"/><path d="M655 201 L669 231 L661 231 L682 260 L667 260 L696 290 L673 290 L710 319 L662 331 L648 331 L600 319 L637 290 L614 290 L643 260 L628 260 L649 231 L641 231Z" fill="#161c42"/><path d="M706 210 L719 238 L712 238 L732 266 L718 266 L745 294 L723 294 L758 322 L712 333 L700 333 L654 322 L689 294 L667 294 L694 266 L680 266 L700 238 L693 238Z" fill="#161c42"/><path d="M781 121 L802 166 L790 166 L823 211 L800 211 L844 257 L809 257 L865 302 L791 320 L771 320 L697 302 L753 257 L718 257 L762 211 L739 211 L772 166 L760 166Z" fill="#161c42"/><path d="M831 123 L852 168 L840 168 L872 213 L850 213 L893 257 L859 257 L914 302 L841 320 L821 320 L748 302 L803 257 L769 257 L812 213 L790 213 L822 168 L810 168Z" fill="#161c42"/><path d="M867 188 L881 218 L873 218 L895 249 L880 249 L909 279 L886 279 L923 310 L874 322 L860 322 L811 310 L848 279 L825 279 L854 249 L839 249 L861 218 L853 218Z" fill="#161c42"/><path d="M930 161 L948 199 L938 199 L965 238 L946 238 L983 276 L954 276 L1001 315 L939 330 L921 330 L859 315 L906 276 L877 276 L914 238 L895 238 L922 199 L912 199Z" fill="#161c42"/><path d="M993 155 L1012 196 L1001 196 L1031 236 L1010 236 L1049 277 L1018 277 L1068 318 L1002 334 L984 334 L918 318 L968 277 L937 277 L976 236 L955 236 L985 196 L974 196Z" fill="#161c42"/><path d="M1042 161 L1059 197 L1050 197 L1075 233 L1057 233 L1092 269 L1065 269 L1109 306 L1050 320 L1034 320 L975 306 L1019 269 L992 269 L1027 233 L1009 233 L1034 197 L1025 197Z" fill="#161c42"/><path d="M1105 213 L1118 241 L1111 241 L1131 268 L1117 268 L1143 296 L1122 296 L1156 324 L1111 335 L1099 335 L1054 324 L1088 296 L1067 296 L1093 268 L1079 268 L1099 241 L1092 241Z" fill="#161c42"/><path d="M1157 137 L1178 182 L1166 182 L1199 227 L1176 227 L1219 272 L1185 272 L1240 317 L1167 335 L1147 335 L1074 317 L1129 272 L1095 272 L1138 227 L1115 227 L1148 182 L1136 182Z" fill="#161c42"/><path d="M1221 153 L1239 191 L1229 191 L1256 229 L1237 229 L1274 267 L1245 267 L1291 305 L1229 320 L1213 320 L1151 305 L1197 267 L1168 267 L1205 229 L1186 229 L1213 191 L1203 191Z" fill="#161c42"/><path d="M-36 160 L-11 214 L-25 214 L14 267 L-14 267 L38 321 L-3 321 L63 375 L-24 396 L-48 396 L-135 375 L-69 321 L-110 321 L-58 267 L-86 267 L-47 214 L-61 214Z" fill="#0a0d22"/><path d="M42 171 L66 224 L53 224 L91 277 L64 277 L115 330 L75 330 L140 383 L54 404 L30 404 L-56 383 L9 330 L-31 330 L20 277 L-7 277 L31 224 L18 224Z" fill="#0a0d22"/><path d="M116 147 L143 205 L128 205 L170 263 L140 263 L196 321 L152 321 L223 379 L129 402 L103 402 L9 379 L80 321 L36 321 L92 263 L62 263 L104 205 L89 205Z" fill="#0a0d22"/><path d="M187 137 L215 197 L200 197 L243 258 L212 258 L271 318 L225 318 L299 379 L200 403 L174 403 L75 379 L149 318 L103 318 L162 258 L131 258 L174 197 L159 197Z" fill="#0a0d22"/><path d="M260 204 L281 249 L269 249 L302 294 L279 294 L322 339 L288 339 L343 384 L270 402 L250 402 L177 384 L232 339 L198 339 L241 294 L218 294 L251 249 L239 249Z" fill="#0a0d22"/><path d="M349 209 L369 252 L358 252 L388 294 L367 294 L408 336 L376 336 L428 379 L358 396 L340 396 L270 379 L322 336 L290 336 L331 294 L310 294 L340 252 L329 252Z" fill="#0a0d22"/><path d="M425 226 L443 266 L433 266 L462 306 L442 306 L480 345 L450 345 L498 385 L434 401 L416 401 L352 385 L400 345 L370 345 L408 306 L388 306 L417 266 L407 266Z" fill="#0a0d22"/><path d="M487 211 L506 253 L496 253 L526 295 L504 295 L545 336 L513 336 L564 378 L496 395 L478 395 L410 378 L461 336 L429 336 L470 295 L448 295 L478 253 L468 253Z" fill="#0a0d22"/><path d="M575 201 L596 246 L584 246 L616 291 L594 291 L637 335 L603 335 L658 380 L585 398 L565 398 L492 380 L547 335 L513 335 L556 291 L534 291 L566 246 L554 246Z" fill="#0a0d22"/><path d="M652 149 L679 207 L664 207 L706 265 L676 265 L733 324 L688 324 L760 382 L665 405 L639 405 L544 382 L616 324 L571 324 L628 265 L598 265 L640 207 L625 207Z" fill="#0a0d22"/><path d="M736 193 L758 241 L746 241 L780 289 L756 289 L802 337 L766 337 L825 385 L747 404 L725 404 L647 385 L706 337 L670 337 L716 289 L692 289 L726 241 L714 241Z" fill="#0a0d22"/><path d="M787 151 L813 207 L799 207 L839 263 L810 263 L865 319 L822 319 L891 376 L799 398 L775 398 L683 376 L752 319 L709 319 L764 263 L735 263 L775 207 L761 207Z" fill="#0a0d22"/><path d="M862 192 L884 240 L872 240 L906 287 L882 287 L928 334 L892 334 L950 382 L873 401 L851 401 L774 382 L832 334 L796 334 L842 287 L818 287 L852 240 L840 240Z" fill="#0a0d22"/><path d="M959 138 L985 195 L971 195 L1012 253 L983 253 L1038 310 L995 310 L1065 367 L972 390 L946 390 L853 367 L923 310 L880 310 L935 253 L906 253 L947 195 L933 195Z" fill="#0a0d22"/><path d="M1024 210 L1044 254 L1033 254 L1065 298 L1042 298 L1085 342 L1051 342 L1105 386 L1034 404 L1014 404 L943 386 L997 342 L963 342 L1006 298 L983 298 L1015 254 L1004 254Z" fill="#0a0d22"/><path d="M1087 128 L1115 189 L1100 189 L1143 250 L1112 250 L1172 311 L1125 311 L1200 373 L1101 397 L1073 397 L974 373 L1049 311 L1002 311 L1062 250 L1031 250 L1074 189 L1059 189Z" fill="#0a0d22"/><path d="M1151 166 L1175 218 L1162 218 L1199 269 L1172 269 L1223 321 L1183 321 L1246 372 L1162 393 L1140 393 L1056 372 L1119 321 L1079 321 L1130 269 L1103 269 L1140 218 L1127 218Z" fill="#0a0d22"/><path d="M1240 222 L1259 263 L1248 263 L1278 303 L1257 303 L1296 344 L1265 344 L1315 385 L1249 401 L1231 401 L1165 385 L1215 344 L1184 344 L1223 303 L1202 303 L1232 263 L1221 263Z" fill="#0a0d22"/><rect x="0" y="388" width="1200" height="12" fill="#07091a"/></svg><div class="brumes"><span></span><span></span></div><span class="paire" style="left:14%;bottom:22%;--s:1;animation-delay:0s"><i></i><i></i></span><span class="paire" style="left:30%;bottom:12%;--s:1.15;animation-delay:4s"><i></i><i></i></span><span class="paire" style="left:47%;bottom:26%;--s:0.9;animation-delay:8s"><i></i><i></i></span><span class="paire" style="left:63%;bottom:15%;--s:1.2;animation-delay:12s"><i></i><i></i></span><span class="paire" style="left:79%;bottom:24%;--s:1;animation-delay:16s"><i></i><i></i></span><span class="paire" style="left:90%;bottom:10%;--s:1.1;animation-delay:20s"><i></i><i></i></span><span class="paire" style="left:22%;bottom:6%;--s:1.3;animation-delay:24s"><i></i><i></i></span><b class="luc" style="left:61.8%;bottom:34.4%;animation-delay:6.4s,5.7s"></b><b class="luc" style="left:73.0%;bottom:41.8%;animation-delay:0.2s,2.8s"></b><b class="luc" style="left:92.6%;bottom:30.6%;animation-delay:7.2s,0.7s"></b><b class="luc" style="left:47.0%;bottom:14.1%;animation-delay:4.4s,3.4s"></b><b class="luc" style="left:3.3%;bottom:12.9%;animation-delay:2.2s,5.5s"></b><b class="luc" style="left:75.5%;bottom:10.5%;animation-delay:6.4s,0.8s"></b><b class="luc" style="left:61.3%;bottom:9.2%;animation-delay:0.0s,5.2s"></b><b class="luc" style="left:22.1%;bottom:12.8%;animation-delay:7.9s,5.2s"></b><b class="luc" style="left:29.8%;bottom:43.4%;animation-delay:4.3s,4.1s"></b><b class="luc" style="left:21.7%;bottom:42.6%;animation-delay:5.5s,5.8s"></b><b class="luc" style="left:87.8%;bottom:16.3%;animation-delay:2.9s,1.0s"></b><b class="luc" style="left:16.0%;bottom:6.7%;animation-delay:2.4s,3.6s"></b><b class="luc" style="left:2.3%;bottom:31.8%;animation-delay:2.7s,1.9s"></b><b class="luc" style="left:80.6%;bottom:23.7%;animation-delay:2.5s,2.9s"></b><b class="luc" style="left:69.6%;bottom:6.3%;animation-delay:7.8s,0.1s"></b><b class="luc" style="left:74.0%;bottom:38.6%;animation-delay:0.1s,4.7s"></b></div><div class="pays vil"><svg viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice"><path d="M0 250 Q250 200 520 235 T1200 215 V400 H0Z" fill="#d9a77c" opacity=".75"/><g opacity=".85"><rect x="820" y="180" width="260" height="70" fill="#c08a64"/><rect x="820" y="170" width="12" height="10" fill="#c08a64"/><rect x="842" y="170" width="12" height="10" fill="#c08a64"/><rect x="864" y="170" width="12" height="10" fill="#c08a64"/><rect x="886" y="170" width="12" height="10" fill="#c08a64"/><rect x="908" y="170" width="12" height="10" fill="#c08a64"/><rect x="930" y="170" width="12" height="10" fill="#c08a64"/><rect x="952" y="170" width="12" height="10" fill="#c08a64"/><rect x="974" y="170" width="12" height="10" fill="#c08a64"/><rect x="996" y="170" width="12" height="10" fill="#c08a64"/><rect x="1018" y="170" width="12" height="10" fill="#c08a64"/><rect x="1040" y="170" width="12" height="10" fill="#c08a64"/><rect x="1062" y="170" width="12" height="10" fill="#c08a64"/><rect x="800" y="100" width="46" height="150" fill="#c08a64"/><path d="M794 100 L823.0 40.199999999999996 L852 100Z" fill="#9a5a45"/><rect x="819.0" y="137.5" width="8" height="14" rx="4" fill="#5c3f2e"/><path d="M823.0 40.199999999999996 v-26" stroke="#5c3f2e" stroke-width="3"/><path class="drapeau" d="M823.0 14.199999999999996 l26 6 l-26 7z" fill="#b8403a"/><rect x="1060" y="110" width="46" height="140" fill="#c08a64"/><path d="M1054 110 L1083.0 50.199999999999996 L1112 110Z" fill="#9a5a45"/><rect x="1079.0" y="145.0" width="8" height="14" rx="4" fill="#5c3f2e"/><path d="M1083.0 50.199999999999996 v-26" stroke="#5c3f2e" stroke-width="3"/><path class="drapeau" d="M1083.0 24.199999999999996 l26 6 l-26 7z" fill="#b8403a"/><rect x="920" y="60" width="60" height="190" fill="#c08a64"/><path d="M914 60 L950.0 -18.0 L986 60Z" fill="#9a5a45"/><rect x="946.0" y="107.5" width="8" height="14" rx="4" fill="#5c3f2e"/><path d="M950.0 -18.0 v-26" stroke="#5c3f2e" stroke-width="3"/><path class="drapeau" d="M950.0 -44.0 l26 6 l-26 7z" fill="#b8403a"/></g><g><path d="M120 300 L135 190 L165 190 L180 300Z" fill="#e8d3b0"/><path d="M128 192 L150 165 L172 192Z" fill="#9a5a45"/><g class="moulin" style="transform-origin:150px 185px"><path d="M150 185 L150 105 L162 108 L158 185Z M150 185 L230 185 L227 197 L150 193Z M150 185 L150 265 L138 262 L142 185Z M150 185 L70 185 L73 173 L150 177Z" fill="#7a5238"/></g><circle cx="150" cy="185" r="6" fill="#5c3f2e"/></g><path d="M0 300 Q300 270 600 290 T1200 280 V400 H0Z" fill="#8a9a4a"/><g><rect x="430" y="210" width="70" height="110" fill="#ead8b8"/><path d="M422 210 L465 165 L508 210Z" fill="#8c4a3a"/><rect x="500" y="150" width="40" height="170" fill="#e2cda8"/><path d="M494 150 L520 70 L546 150Z" fill="#8c4a3a"/><path d="M520 70 v-22 M511 58 h18" stroke="#5c3f2e" stroke-width="4"/><circle cx="520" cy="185" r="10" fill="#5c3f2e"/><rect x="455" y="270" width="22" height="50" rx="11" fill="#4a2f1d"/></g><g><rect x="0" y="190" width="98" height="140" fill="#e6c9a0"/><g stroke="#5a3a24" stroke-width="4" fill="none"><path d="M0 193H98 M0 590.0H98 M32.34 190V330 M64.68 190V330 M0 260.0L32.34 190 M64.68 190L98 260.0"/></g><path d="M-8 190 L49.0 136.1 L106 190Z" fill="#7a3f2f"/><rect x="12" y="271" width="16" height="18" fill="#3b2a1e"/><rect x="71" y="271" width="16" height="18" fill="#3b2a1e"/><rect x="39" y="288" width="20" height="42" rx="10" fill="#4a2f1d"/></g><g><rect x="212" y="194" width="81" height="136" fill="#e6c9a0"/><g stroke="#5a3a24" stroke-width="4" fill="none"><path d="M212 197H293 M212 592.0H293 M238.73 194V330 M265.46 194V330 M212 262.0L238.73 194 M265.46 194L293 262.0"/></g><path d="M204 194 L252.5 149.45 L301 194Z" fill="#946040"/><rect x="222" y="273" width="13" height="15" fill="#3b2a1e"/><rect x="270" y="273" width="13" height="15" fill="#3b2a1e"/><rect x="244" y="289" width="16" height="41" rx="8" fill="#4a2f1d"/></g><g><rect x="310" y="226" width="98" height="104" fill="#ead2ac"/><g stroke="#5a3a24" stroke-width="4" fill="none"><path d="M310 229H408 M310 608.0H408 M342.34000000000003 226V330 M374.68 226V330 M310 278.0L342.34000000000003 226 M374.68 226L408 278.0"/></g><path d="M302 226 L359.0 172.1 L416 226Z" fill="#a8432f"/><rect x="322" y="286" width="16" height="18" fill="#3b2a1e"/><rect x="381" y="286" width="16" height="18" fill="#3b2a1e"/><rect x="349" y="299" width="20" height="31" rx="10" fill="#4a2f1d"/></g><g><rect x="626" y="220" width="108" height="110" fill="#e6c9a0"/><g stroke="#5a3a24" stroke-width="4" fill="none"><path d="M626 223H734 M626 605.0H734 M661.64 220V330 M697.28 220V330 M626 275.0L661.64 220 M697.28 220L734 275.0"/></g><path d="M618 220 L680.0 160.6 L742 220Z" fill="#946040"/><rect x="639" y="284" width="17" height="19" fill="#3b2a1e"/><rect x="704" y="284" width="17" height="19" fill="#3b2a1e"/><rect x="669" y="297" width="22" height="33" rx="11" fill="#4a2f1d"/></g><g><rect x="767" y="192" width="70" height="138" fill="#f1dfc0"/><g stroke="#5a3a24" stroke-width="4" fill="none"><path d="M767 195H837 M767 591.0H837 M790.1 192V330 M813.2 192V330 M767 261.0L790.1 192 M813.2 192L837 261.0"/></g><path d="M759 192 L802.0 153.5 L845 192Z" fill="#a8432f"/><rect x="775" y="272" width="11" height="13" fill="#3b2a1e"/><rect x="817" y="272" width="11" height="13" fill="#3b2a1e"/><rect x="795" y="289" width="14" height="41" rx="7" fill="#4a2f1d"/><rect x="820" y="163" width="10" height="19" fill="#6b4a36"/></g><g><rect x="858" y="244" width="108" height="86" fill="#e6c9a0"/><g stroke="#5a3a24" stroke-width="4" fill="none"><path d="M858 247H966 M858 617.0H966 M893.64 244V330 M929.28 244V330 M858 287.0L893.64 244 M929.28 244L966 287.0"/></g><path d="M850 244 L912.0 184.6 L974 244Z" fill="#b25a3a"/><rect x="871" y="294" width="17" height="19" fill="#3b2a1e"/><rect x="936" y="294" width="17" height="19" fill="#3b2a1e"/><rect x="901" y="304" width="22" height="26" rx="11" fill="#4a2f1d"/><rect x="939" y="199" width="10" height="30" fill="#6b4a36"/></g><g><rect x="1006" y="212" width="82" height="118" fill="#ead2ac"/><g stroke="#5a3a24" stroke-width="4" fill="none"><path d="M1006 215H1088 M1006 601.0H1088 M1033.06 212V330 M1060.12 212V330 M1006 271.0L1033.06 212 M1060.12 212L1088 271.0"/></g><path d="M998 212 L1047.0 166.9 L1096 212Z" fill="#b25a3a"/><rect x="1016" y="280" width="13" height="15" fill="#3b2a1e"/><rect x="1065" y="280" width="13" height="15" fill="#3b2a1e"/><rect x="1039" y="295" width="16" height="35" rx="8" fill="#4a2f1d"/><rect x="1068" y="178" width="10" height="23" fill="#6b4a36"/></g><g><rect x="1123" y="216" width="75" height="114" fill="#f3e4c8"/><g stroke="#5a3a24" stroke-width="4" fill="none"><path d="M1123 219H1198 M1123 603.0H1198 M1147.75 216V330 M1172.5 216V330 M1123 273.0L1147.75 216 M1172.5 216L1198 273.0"/></g><path d="M1115 216 L1160.5 174.75 L1206 216Z" fill="#7a3f2f"/><rect x="1132" y="282" width="12" height="14" fill="#3b2a1e"/><rect x="1177" y="282" width="12" height="14" fill="#3b2a1e"/><rect x="1153" y="296" width="15" height="34" rx="8" fill="#4a2f1d"/></g><path d="M0 325 Q300 315 600 322 T1200 318 V400 H0Z" fill="#6f8a3e"/><path d="M520 400 Q560 360 600 325 L640 325 Q660 360 720 400Z" fill="#c9a77a"/><path d="M0 360 Q300 345 600 358 T1200 352 V400 H0Z" fill="#56702f"/></svg></div></div>
+<div class="demo" role="note">Maquette : données fictives, aucune vraie partie à plusieurs pour l'instant.</div>
+<header>
+  <a class="logo" href="#accueil">Nuit au Village</a>
+  <nav id="nav"></nav>
+</header>
+<main>
+
+<section data-v="accueil">
+  <div class="hero">
+    <div>
+      <h1>Le village s'endort. Votre partie commence.</h1>
+      <p>Un assistant simple pour animer vos parties de Loup-Garou : le maître du jeu dirige, chacun suit les phases et vote depuis son téléphone. Pas de compte à créer.</p>
+      <div class="row">
+        <a class="btn main" href="#creer">Créer une partie</a>
+        <a class="btn" href="#rejoindre">Rejoindre une partie</a>
+      </div>
+      <p class="hint" style="margin-top:14px"><a href="#regles" style="display:inline-block;padding:10px 0">Lire les règles de l'assistant</a></p>
+    </div>
+    <div class="scene" aria-hidden="true">
+      <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice">
+        <g class="lune"><circle class="halo" cx="300" cy="80" r="60" fill="#efe7d6" opacity=".08"/><circle cx="300" cy="80" r="38" fill="#efe7d6"/></g>
+        <path class="filante" d="M330 20 l28 -10" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+        <g fill="#efe7d6" opacity=".7"><circle class="etoile" cx="40" cy="40" r="1.5"/><circle class="etoile" cx="120" cy="70" r="1"/><circle class="etoile" cx="200" cy="30" r="1.5"/><circle class="etoile" cx="360" cy="150" r="1"/><circle class="etoile" cx="80" cy="110" r="1"/></g>
+        <defs><filter id="lueurR" x="-300%" y="-300%" width="700%" height="700%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+        <g class="geant">
+          <defs>
+            <linearGradient id="peau" gradientUnits="userSpaceOnUse" x1="0" y1="70" x2="0" y2="200"><stop offset="0" stop-color="#101216"/><stop offset=".5" stop-color="#2a3038"/><stop offset="1" stop-color="#55606b"/></linearGradient>
+            <linearGradient id="tete" gradientUnits="userSpaceOnUse" x1="0" y1="56" x2="0" y2="128"><stop offset="0" stop-color="#0d0f12"/><stop offset="1" stop-color="#2c333b"/></linearGradient>
+            <linearGradient id="corps" gradientUnits="userSpaceOnUse" x1="0" y1="120" x2="0" y2="260"><stop offset="0" stop-color="#14171b"/><stop offset="1" stop-color="#2a3038"/></linearGradient>
+            <filter id="lueurB" x="-400%" y="-400%" width="900%" height="900%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <path d="M172 128 Q200 120 228 128 L236 140 L226 175 L230 300 L170 300 L174 175 L164 140 Z" fill="url(#corps)"/>
+          <path d="M182 150 Q200 156 218 150 M184 160 Q200 166 216 160 M186 170 Q200 175 214 170" fill="none" stroke="#14171b" stroke-width="1.2" opacity=".6"/>
+          <g fill="url(#peau)"><path d="M176 124 C152 110 130 110 114 117 C98 119 82 126 68 133 L66 143 C80 143 94 139 106 134 L110 138 L114 134 C132 134 152 140 172 144 Z"/><g class="main"><g class="fils" fill="none" stroke="#d9d0ee" stroke-width=".45"><path d="M102.6 164.9 V300"/><path d="M93.7 185.0 V300"/><path d="M75.1 198.4 V300"/><path d="M56.6 197.9 V300"/><path d="M31.7 179.7 V300"/></g><path d="M70 132 C60 129 50 133 48 142 C47 150 51 155 58 155 C64 153 68 148 68 144 Z"/><g fill="none" stroke="url(#peau)" stroke-linecap="round"><path d="M62 148 Q78 143 95 154" stroke-width="3.4"/><path d="M59 151 Q75 156 88 172" stroke-width="3.4"/><path d="M55 153 Q65 165 72 184" stroke-width="3.2"/><path d="M50 152 Q52 166 55 183" stroke-width="3"/><path d="M48 144 Q38 150 34 165" stroke-width="3"/></g><g><circle cx="78.2" cy="147.0" r="2.4"/><circle cx="74.2" cy="158.8" r="2.4"/><circle cx="64.2" cy="166.8" r="2.2"/><circle cx="52.2" cy="166.8" r="2.1"/><circle cx="39.5" cy="152.2" r="2.1"/></g><g fill="#cfd6dc"><path d="M94.2 155.3 Q100.9 159.6 102.6 164.9 Q100.0 159.3 95.8 152.7 Z"/><path d="M86.8 173.0 Q91.9 179.2 93.7 185.0 Q91.8 178.7 89.2 171.0 Z"/><path d="M70.6 184.5 Q73.4 192.0 75.1 198.4 Q74.1 191.6 73.4 183.5 Z"/><path d="M53.7 183.2 Q55.1 191.1 56.6 197.9 Q56.0 190.9 56.3 182.8 Z"/><path d="M32.7 164.7 Q30.6 172.4 31.7 179.7 Q32.5 172.8 35.3 165.3 Z"/></g></g></g>
+          <g fill="url(#peau)" transform="translate(400 0) scale(-1 1)"><path d="M176 124 C152 110 130 110 114 117 C98 119 82 126 68 133 L66 143 C80 143 94 139 106 134 L110 138 L114 134 C132 134 152 140 172 144 Z"/><g class="main md"><g class="fils" fill="none" stroke="#d9d0ee" stroke-width=".45"><path d="M102.6 164.9 V300"/><path d="M93.7 185.0 V300"/><path d="M75.1 198.4 V300"/><path d="M56.6 197.9 V300"/><path d="M31.7 179.7 V300"/></g><path d="M70 132 C60 129 50 133 48 142 C47 150 51 155 58 155 C64 153 68 148 68 144 Z"/><g fill="none" stroke="url(#peau)" stroke-linecap="round"><path d="M62 148 Q78 143 95 154" stroke-width="3.4"/><path d="M59 151 Q75 156 88 172" stroke-width="3.4"/><path d="M55 153 Q65 165 72 184" stroke-width="3.2"/><path d="M50 152 Q52 166 55 183" stroke-width="3"/><path d="M48 144 Q38 150 34 165" stroke-width="3"/></g><g><circle cx="78.2" cy="147.0" r="2.4"/><circle cx="74.2" cy="158.8" r="2.4"/><circle cx="64.2" cy="166.8" r="2.2"/><circle cx="52.2" cy="166.8" r="2.1"/><circle cx="39.5" cy="152.2" r="2.1"/></g><g fill="#cfd6dc"><path d="M94.2 155.3 Q100.9 159.6 102.6 164.9 Q100.0 159.3 95.8 152.7 Z"/><path d="M86.8 173.0 Q91.9 179.2 93.7 185.0 Q91.8 178.7 89.2 171.0 Z"/><path d="M70.6 184.5 Q73.4 192.0 75.1 198.4 Q74.1 191.6 73.4 183.5 Z"/><path d="M53.7 183.2 Q55.1 191.1 56.6 197.9 Q56.0 190.9 56.3 182.8 Z"/><path d="M32.7 164.7 Q30.6 172.4 31.7 179.7 Q32.5 172.8 35.3 165.3 Z"/></g></g></g>
+          <path d="M148.0 122.0 L132.6 114.5 L150.1 110.7 L134.4 99.0 L156.3 100.4 L147.2 86.8 L165.9 91.8 L160.6 74.9 L178.4 85.6 L179.4 68.0 L192.6 82.4 L200.0 71.3 L207.4 82.4 L218.4 73.9 L221.6 85.6 L241.0 72.9 L234.1 91.8 L251.7 87.6 L243.7 100.4 L261.9 100.3 L249.9 110.7 L277.2 113.5 L252.0 122.0 L270.4 129.8 L232.4 129.3 L237.3 135.1 L228.4 136.1 L229.9 141.9 L222.1 141.6 L221.7 148.0 L214.0 145.7 L210.8 150.3 L204.8 147.7 L200.0 152.9 L195.2 147.7 L188.4 152.3 L186.0 145.7 L178.5 147.7 L177.9 141.6 L169.3 142.4 L171.6 136.1 L163.3 134.9 L167.6 129.3 L134.8 129.2Z" fill="#0c0e11"/>
+          <g fill="#0c0e11"><path d="M179 68 L165 6 L179 32 L174 36 L186 48 L195 60 Z"/><path d="M221 68 L235 6 L221 32 L226 36 L214 48 L205 60 Z"/><path d="M176 82 L162 86 L172 90 L158 97 L171 98 L161 108 L176 103 L180 96 Z"/><path d="M224 82 L238 86 L228 90 L242 97 L229 98 L239 108 L224 103 L220 96 Z"/></g>
+          <path d="M177 66 Q200 54 223 66 L226 86 C222 98 216 110 211 121 L200 128 L189 121 C184 110 178 98 174 86 Z" fill="url(#tete)"/>
+          <path d="M188 98 Q200 92 212 98 L210 120 L200 127 L190 120 Z" fill="#353d46" opacity=".55"/>
+          <path d="M177 74 L200 81 L223 74 L223 70 L200 76 L177 70Z" fill="#07080a"/>
+          <path d="M195 125 L200 128 L205 125 L200 121Z" fill="#07080a"/>
+          <g class="yeux"><g filter="url(#lueurB)"><circle cx="187" cy="86" r="3.6" fill="#fff"/><circle cx="213" cy="86" r="3.6" fill="#fff"/></g></g>
+        </g>
+        <path d="M0 230 Q100 200 200 222 T400 210 V300 H0Z" fill="#2a2338"/>
+        <g fill="#0f0c14">
+          <path d="M30 250 h50 v-40 l-25 -22 l-25 22z"/><path d="M95 250 h40 v-55 l-20 -18 l-20 18z"/>
+          <path d="M150 250 v-90 l14 -30 l14 30 v90z"/><rect class="fen" x="161" y="150" width="6" height="10" fill="#f2c94c"/>
+          <path d="M195 250 h60 v-35 l-30 -25 l-30 25z"/><rect class="fen fen2" x="210" y="225" width="8" height="10" fill="#f2c94c"/>
+          <path d="M270 250 h45 v-30 l-22 -20 l-23 20z"/><path d="M330 250 l20 -70 l20 70z"/><path d="M355 250 l15 -50 l15 50z"/>
+          <rect x="0" y="248" width="400" height="60"/>
+        </g>
+        <ellipse class="brume" cx="200" cy="245" rx="160" ry="10" fill="#efe7d6" opacity=".07"/>
+      </svg>
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:36px">
+    <div class="card"><h3>1. Le MJ crée le salon</h3><p class="hint">Il choisit son pseudo et le nom du salon, puis partage le code secret.</p></div>
+    <div class="card"><h3>2. Les joueurs rejoignent</h3><p class="hint">Avec le code secret ou le lien, un pseudo et une photo d'eux.</p></div>
+    <div class="card"><h3>3. Le MJ dirige</h3><p class="hint">Jour, nuit, votes, maire : tout le monde voit la même chose en même temps.</p></div>
+  </div>
+</section>
+
+<section data-v="regles">
+  <div class="form">
+    <h2>Les règles</h2>
+    <div class="row" role="tablist" style="margin-bottom:18px"><button type="button" id="tMJ">Je suis le MJ</button><button type="button" id="tJ">Je suis joueur</button></div>
+    <div id="rMJ">
+      <h3>Votre rôle : maître du jeu (MJ)</h3>
+      <p>Vous dirigez la partie. <strong>Vous ne jouez pas</strong> : vous ne votez pas et vous ne pouvez pas être éliminé.</p>
+      <h3>Avant la partie</h3>
+      <ol><li>Créez le salon.</li><li>Donnez le code secret ou le lien aux joueurs.</li><li>Distribuez les rôles vous-même, avec vos cartes ou à l'oral. Le site ne connaît pas les rôles.</li><li>Quand tous les joueurs sont prêts, touchez « Lancer la partie ». Ensuite, plus personne ne peut entrer.</li></ol>
+      <h3>Pendant la partie</h3>
+      <ul><li><strong>Jour et nuit</strong> : c'est vous qui changez, quand vous voulez. Le site ne change jamais tout seul.</li>
+      <li><strong>Minuteur</strong> : facultatif. Vous seul le réglez (roues minutes et secondes, sans limite), le lancez ou le mettez en pause. À la fin, il lance un signal, c'est tout : il ne change rien à la partie.</li>
+      <li><strong>Votes</strong> : vous ouvrez le vote, les joueurs votent, vous le fermez. À la clôture, ceux qui n'ont pas voté votent automatiquement pour eux-mêmes.</li>
+      <li><strong>Égalité</strong> : le maire départage. Sans maire, nouveau vote entre les joueurs à égalité.</li>
+      <li><strong>Éliminations</strong> : c'est vous qui marquez un joueur éliminé. Le site n'élimine personne tout seul.</li>
+      <li><strong>Pour finir</strong> : « Terminer la partie ».</li></ul>
+    </div>
+    <div id="rJ">
+      <h3>Votre rôle : joueur</h3>
+      <p>Le maître du jeu dirige. Vous suivez ce qu'affiche votre écran et vous votez.</p>
+      <h3>Pour entrer</h3>
+      <ol><li>Tapez le code secret, ou cliquez sur le lien reçu.</li><li>Choisissez un pseudo.</li><li>Prenez-vous en photo (obligatoire).</li><li>Touchez « Je suis prêt ».</li></ol>
+      <h3>Pendant la partie</h3>
+      <ul><li><strong>En haut de l'écran</strong> : jour ou nuit, et ce que vous devez faire maintenant.</li>
+      <li><strong>La nuit</strong> : fermez les yeux et écoutez le MJ.</li>
+      <li><strong>Le jour</strong> : discutez à voix haute avec les autres.</li>
+      <li><strong>Voter</strong> : quand le MJ ouvre un vote, touchez le joueur choisi. Une seule voix par joueur. <strong>Si vous ne votez pas avant la clôture, vous votez automatiquement pour vous-même.</strong></li>
+      <li><strong>Maire</strong> : élu par les joueurs. Il départage en cas d'égalité.</li>
+      <li><strong>Votre rôle secret</strong> : c'est le MJ qui vous le donne, pas le site. Ne le montrez à personne.</li>
+      <li><strong>Éliminé ?</strong> Vous restez dans la partie, mais vous ne votez plus.</li></ul>
+    </div>
+  </div>
+</section>
+
+<section data-v="creer">
+  <form class="form card" id="fCreer">
+    <h2>Créer une partie</h2>
+    <p class="hint">Vous serez le maître du jeu : vous dirigez, vous ne jouez pas. Un code secret sera créé pour le salon : il sert à la fois de code et de mot de passe.</p>
+    <label for="cPseudo">Votre pseudo de maître du jeu</label><input id="cPseudo" value="Margot" maxlength="20" required>
+    <label for="cNom">Nom du salon</label><input id="cNom" value="Soirée du vendredi" required>
+    <p class="hint">Les paramètres du vote se règlent ensuite dans votre vue MJ, à tout moment.</p>
+    <div class="row" style="margin-top:22px"><button class="main" type="submit">Créer le salon</button></div>
+  </form>
+</section>
+
+<section data-v="rejoindre">
+  <form class="form card" id="fRej">
+    <h2>Rejoindre une partie</h2>
+    <label for="rCode">Code secret du salon</label><input id="rCode" value="LUNE-7KQ4" autocomplete="off">
+    <p class="hint">Donné par le maître du jeu, ou déjà rempli si vous avez cliqué sur son lien.</p>
+    <label for="rPseudo">Votre pseudo</label><input id="rPseudo" placeholder="Ex. : Coquette" maxlength="20" required>
+    <label for="rPhoto">Votre photo (obligatoire)</label>
+    <div class="row"><span class="av" id="rPrev" style="width:72px;height:72px;background:#3a3247;color:var(--mute);font-size:13px">Aucune</span><button type="button" class="main" id="rCam">Prendre ma photo</button></div>
+    <div id="camBox" style="display:none;margin-top:12px"><video id="camV" autoplay playsinline muted style="width:100%;max-width:360px;border-radius:12px;transform:scaleX(-1);background:#000"></video>
+    <div class="row" style="margin-top:8px"><button type="button" class="main" id="camShot">Déclencher</button><button type="button" class="soft" id="camStop">Fermer</button></div></div>
+    <p class="hint">La caméra s'ouvre tournée vers vous (mode selfie), sur téléphone, tablette ou ordinateur. Sans photo, impossible d'entrer. Elle n'est visible que dans le salon.</p>
+    <details id="camAlt"><summary class="hint">Pas de caméra ? Choisir une image</summary><input id="rPhoto" type="file" accept="image/*" capture="user" style="margin-top:8px"></details>
+    <p class="hint" id="rErr" role="alert" style="color:var(--acc)"></p>
+    <div class="row" style="margin-top:18px"><button class="main" type="submit">Entrer dans le salon</button></div>
+  </form>
+</section>
+
+<section data-v="attente">
+  <div class="grid2">
+    <div class="card">
+      <h2 id="aNom">Soirée du vendredi</h2>
+      <p class="hint">Code secret à partager avec vos joueurs</p>
+      <div class="code">LUNE-7KQ4</div>
+      <div class="row" style="margin:12px 0"><button class="soft" id="copier">Copier le lien</button><span class="hint" id="copOk"></span></div>
+      <p class="hint" id="aReg"></p>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h3 style="margin:0">Moi</h3><span class="hint">Aperçu : <button type="button" class="soft" id="vueMJ" style="min-height:36px;padding:4px 10px">MJ</button> <button type="button" class="soft" id="vueJ" style="min-height:36px;padding:4px 10px">Joueur</button></span></div>
+      <div id="moi"></div>
+      <div class="row" style="margin-top:14px"><button class="main" id="pret">Je suis prêt</button><a class="btn" href="#regles" id="lienRegles">Règles</a></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:20px">
+    <div class="row" style="justify-content:space-between"><h3 style="margin:0">Joueurs (<span id="nbP"></span>)</h3><span class="hint" id="nbPret"></span></div>
+    <div id="aMJ" style="margin-top:14px"></div><ul class="players" id="lAtt"></ul>
+  </div>
+  <div class="card" style="margin-top:20px" id="cmdMJ">
+    <h3>Commandes du MJ</h3>
+    <p class="hint">Visibles seulement par le maître du jeu. Le bouton s'active quand tous les joueurs ont cliqué sur « Je suis prêt ». Au lancement, plus personne ne peut entrer et la vue MJ s'ouvre.</p>
+    <div class="row"><button class="main" id="lancer">Lancer la partie</button><span class="hint" id="lancerInfo"></span></div>
+    <p style="margin-top:14px"><button type="button" class="soft" id="tousPrets" style="min-height:36px;padding:4px 12px">Aperçu : rendre tous les joueurs prêts</button></p>
+  </div>
+</section>
+
+<section data-v="joueur">
+  <div id="jPause"></div>
+  <div class="phase" id="jPhase"><div class="orb"></div><p class="act" id="jAct"></p><h2 id="jTitre"></h2><span class="timer" id="jTimer" hidden></span></div>
+  <div class="card jtime" id="jTimeCard" hidden><p class="hint" style="margin:0">Minuteur lancé par le MJ</p><div class="timer" id="jCount"></div><p class="hint" id="jTimeEtat" style="margin:0"></p></div>
+  <div id="jExclu"></div>
+  <div class="card jres" id="jRes" style="margin-top:20px" hidden></div>
+  <div class="card jvote" id="jVoteCard" style="margin-top:20px"><h2 id="jVoteT">Village</h2><div id="jVoteInfo"></div><div id="jMJ"></div><ul class="players" id="jList"></ul><div id="jVote"></div></div>
+  <div class="row" style="margin-top:20px;justify-content:flex-end"><button class="soft" id="jQuit">Quitter la partie</button></div>
+</section>
+
+<section data-v="mj">
+  <div id="mPause"></div>
+  <div class="phase" id="mPhase"><div class="orb"></div><p class="act">Vue du maître du jeu</p><div class="row" style="justify-content:space-between"><h2 id="mTitre"></h2><span class="timer" id="mTimer"></span></div></div>
+  <div class="grid2" style="margin-top:20px">
+    <div class="card">
+      <h3>Phase</h3>
+      <div class="dn-row"><button type="button" class="dn" id="mPh" role="switch" aria-label="Basculer entre le jour et la nuit"><span class="dn-sky"><i class="st1"></i><i class="st2"></i><i class="st3"></i><i class="cl1"></i><i class="cl2"></i></span><span class="dn-knob"><span class="dn-crater"></span></span></button>
+      <div><div class="nm" id="mPhEtat"></div><div class="hint" id="mPhAct"></div></div></div>
+      <h3 style="margin-top:20px">Minuteur</h3>
+      <div class="timer" id="mCount" style="display:none;text-align:center;font-size:56px;background:#120f18;border-radius:14px;padding:22px 8px"></div>
+      <p class="hint" id="mTErr" style="color:var(--acc)"></p>
+      <div class="wheels" id="wheels"><div class="wcol"><div class="wbt"><button type="button" class="wb" data-w="wMin" data-d="-1" aria-label="Moins une minute">−</button><div class="wheel" id="wMin" aria-label="Minutes" tabindex="0"></div><button type="button" class="wb" data-w="wMin" data-d="1" aria-label="Plus une minute">+</button></div><span>min</span></div><div class="wcol"><div class="wbt"><button type="button" class="wb" data-w="wSec" data-d="-1" aria-label="Moins une seconde">−</button><div class="wheel" id="wSec" aria-label="Secondes" tabindex="0"></div><button type="button" class="wb" data-w="wSec" data-d="1" aria-label="Plus une seconde">+</button></div><span>s</span></div></div>
+      <div class="row" style="margin-top:12px"><button class="main" id="mGo">Démarrer</button><button class="soft" id="mStop">Pause</button><button class="soft" id="mRaz">Réinitialiser</button></div>
+      <div class="opt" style="margin-top:12px"><div><div class="nm" id="mTVisL">Les joueurs voient le minuteur</div><div class="hint" id="mTVisE"></div></div>
+      <button type="button" class="sw" id="mTVis" role="switch" aria-checked="true" aria-labelledby="mTVisL"><span></span></button></div>
+      <p class="hint">Faites tourner les roues pour régler le temps, sans limite. Le minuteur ne change rien à la partie : à la fin, il lance seulement un signal.</p>
+    </div>
+    <div class="card">
+      <h3>Vote</h3>
+      <label for="mType">Type de vote</label>
+      <select id="mType"><option value="elim">Vote du village</option><option value="cap">Élection du maire</option></select>
+      <div class="row" style="margin-top:12px"><button class="main" id="mOuv">Ouvrir le vote</button><button class="soft" id="mClo">Clôturer</button></div>
+      <h3 style="margin-top:22px">Paramètres du vote</h3>
+      <div class="opt" style="margin-bottom:10px"><div><div class="nm" id="mAnonL">Vote anonyme</div><div class="hint" id="mAnonE"></div></div>
+      <button type="button" class="sw" id="mAnon" role="switch" aria-checked="false" aria-labelledby="mAnonL"><span></span></button></div>
+      <div class="opt"><div><div class="nm" id="mModifL">Les joueurs peuvent changer leur vote</div><div class="hint" id="mModifE"></div></div>
+      <button type="button" class="sw" id="mModif" role="switch" aria-checked="false" aria-labelledby="mModifL"><span></span></button></div>
+      <p class="hint">Modifiable à tout moment, même pendant un vote.</p>
+      <div id="mRes" style="margin-top:14px"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:20px">
+    <h3>Joueurs</h3><p class="hint">Touchez un joueur pour le marquer éliminé, le désigner maire ou l'expulser de la partie.</p>
+    <ul class="players" id="mList"></ul>
+  </div>
+  <div class="card" style="margin-top:20px">
+    <div class="row"><button class="soft" id="mRelance">Relancer la partie</button><button class="soft" id="mFin">Terminer la partie</button><button class="soft" id="mQuit">Quitter la partie</button></div>
+  </div>
+  <div class="card" style="margin-top:20px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Historique</h3><button type="button" class="soft" id="mBas" style="min-height:40px;padding:6px 14px">Aller tout en bas ↓</button></div><p class="hint">Visible seulement par le MJ.</p><ol class="hist" id="mHist" style="max-height:360px;overflow-y:auto;padding-right:8px"></ol></div>
+</section>
+
+<section data-v="fin">
+  <div class="card" style="text-align:center;padding:48px 20px">
+    <h1>Fin de partie</h1>
+    <p class="hint">Merci d'avoir joué. Le village retrouve le calme.</p>
+    <ol class="hist" id="fHist" style="text-align:start;max-width:520px;margin:20px auto"></ol>
+    <button class="main" id="rejouer">Rejouer ensemble</button>
+    <button class="soft" id="fQuit">Quitter</button>
+  </div>
+</section>
+
+</main>
+<div id="voile" aria-live="polite"></div>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true"><div class="card"><h3 id="dT"></h3><p id="dX" class="hint"></p><div class="row" id="dB"></div></div></div>
+<footer>Nuit au Village (nom provisoire) · maquette de l'étape 1 · aucune donnée envoyée · <button type="button" class="soft" id="razDemo" style="min-height:36px;padding:4px 12px">Remettre la maquette à zéro</button></footer>
+
+<script>
+{
+const views=[["accueil","Accueil"],["regles","Règles"],["creer","Créer"],["rejoindre","Rejoindre"],["attente","Salle d'attente"],["joueur","Vue joueur"],["mj","Vue MJ"],["fin","Fin"]];
+const cols=["#e7a977","#9fc7a8","#c9a7e0","#e8d27a","#8fb8de","#e59a9a","#b4d68a","#d9b38c"];
+const noms=["Alice","Bastien","Chloé","David","Emma","Farid","Gaëlle","Hugo"];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const init=()=>({players:noms.map((n,i)=>({id:i,nom:n,pret:i%3!==0,vivant:true,col:cols[i]})),moi:2,cap:null,phase:"night",jour:1,pause:false,vote:null,votes:{},hist:[],undo:[],timer:0});
+let phaseVu=null,role="mj",S=init(),cfg={mj:"Margot",nom:"Soirée du vendredi",mode:"visible",modif:"oui"},tick=null;
+const P=id=>S.players[id];const L=()=>S.players.filter(p=>!p.exclu);
+const ini=n=>n.slice(0,2).toUpperCase();
+const av=p=>p.photo?`<span class="av" style="background:center/cover url(${p.photo})"></span>`:`<span class="av" style="background:${p.col}">${esc(ini(p.nom))}</span>`;
+const snap=()=>S.undo.push(JSON.stringify({...S,undo:[]}));
+const log=t=>S.hist.push(t);
+
+function nav(){const h=location.hash.slice(1)||"accueil";const v=views.some(x=>x[0]===h)?h:"accueil";
+ $("nav").innerHTML=views.map(([k,l])=>`<a href="#${k}" ${k===v?'aria-current="page"':""}>${l}</a>`).join("");
+ document.querySelectorAll("section[data-v]").forEach(s=>s.classList.toggle("on",s.dataset.v===v));if(v==="mj"){if($("wMin").dataset.v===undefined){wSet("wMin",1);wSet("wSec",0)}else{wSet("wMin",wv($("wMin")));wSet("wSec",wv($("wSec")))}}render();window.scrollTo(0,0);
+ document.querySelectorAll("section.on .card, section.on .p, section.on .opt, section.on .hero > *").forEach((e,i)=>{e.classList.remove("ent");void e.offsetWidth;e.style.animationDelay=Math.min(i*45,600)+"ms";e.classList.add("ent")})}
+
+function modeTxt(){return{visible:"Votes visibles en direct",anonyme:"Vote anonyme",resultat:"Résultat final seulement"}[cfg.mode]+(cfg.modif==="oui"?" · changement de vote autorisé":" · changement de vote interdit")}
+
+function count(){const c={};Object.values(S.votes).forEach(t=>c[t]=(c[t]||0)+1);return c}
+function bars(c){const tot=Object.values(c).reduce((a,b)=>a+b,0)||1;return Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([id,n])=>`<div>${esc(P(id).nom)} : ${n} voix</div><div class="bar"><i style="width:${n/tot*100}%"></i></div>`).join("")||'<p class="hint">Aucun vote pour l\'instant.</p>'}
+function details(){return Object.entries(S.votes).map(([v,t])=>`<li>${esc(P(v).nom)} → ${esc(P(t).nom)}</li>`).join("")}
+
+function phaseBox(el,t,tm){el.className="phase "+S.phase;$(t).textContent=(S.phase==="night"?"Nuit ":"Jour ")+S.jour;
+ if(tm==="mTimer"&&$("mCount")){const s=Math.max(S.timer,0);$("mCount").textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;$("mCount").classList.toggle("zero",!!S.timerFini)}
+ const m=$(tm);m.textContent=S.timer>0?`${Math.floor(S.timer/60)}:${String(S.timer%60).padStart(2,"0")}`:(tick===null&&S.timerFini?"0:00":"");m.classList.toggle("zero",!!S.timerFini)}
+
+function save(){try{localStorage.setItem("lg-maquette",JSON.stringify({S:{...S,undo:[]},cfg,role}))}catch{}}
+const vusChips=new Set(),vusPend=new Set();
+function setH(el,html,rev){if(el._h===html)return;el._h=html;el.innerHTML=html;if(rev){const c=el.classList.contains("jres")?el:el.querySelector(".jres");if(c){c.classList.remove("revele");void c.offsetWidth;c.classList.add("revele")}}}
+let tBasc=null;function bascule(jour){const v=document.querySelector("#sky .vil"),f=document.querySelector("#sky .foret"),e=jour?v:f,s=jour?f:v;clearTimeout(tBasc);[v,f].forEach(x=>x.classList.remove("entre","sort"));void e.offsetWidth;e.classList.add("entre");s.classList.add("sort");tBasc=setTimeout(()=>[v,f].forEach(x=>x.classList.remove("entre","sort")),2300)}
+function render(){save();
+ const moi=P(S.moi);
+ $("aNom").textContent=cfg.nom;$("aReg").textContent=modeTxt();
+ const estMJ=role==="mj";
+ $("moi").innerHTML=estMJ?`<div class="p mjc" style="margin:10px 0 0"><span class="av">${esc(ini(cfg.mj))}</span><div><div class="nm">${esc(cfg.mj)}</div><div class="st">Vous êtes le maître du jeu</div></div><span class="mjt">MJ</span></div>`
+  :`<div class="p" style="margin-top:10px">${av(moi)}<div><div class="nm">${esc(moi.nom)}</div><div class="st ${moi.pret?"ok":"ko"}">${moi.pret?"Prêt":"Pas prêt"}</div></div></div>`;
+ $("pret").style.display=estMJ?"none":"";$("cmdMJ").style.display=estMJ?"":"none";
+ const att=L().filter(p=>!p.pret).length;$("lancer").disabled=att>0||!!S.lance||!L().length;$("lancerInfo").textContent=S.lance?"La partie est déjà lancée : les entrées sont verrouillées.":!L().length?"Aucun joueur dans le salon.":att?`En attente de ${att} joueur${att>1?"s":""} pas encore prêt${att>1?"s":""}.`:"Tout le monde est prêt !";
+ const rt=rTab||role;$("rMJ").style.display=rt==="mj"?"":"none";$("rJ").style.display=rt==="mj"?"none":"";$("tMJ").className=rt==="mj"?"main":"soft";$("tJ").className=rt==="mj"?"soft":"main";
+ $("vueMJ").className=estMJ?"main":"soft";$("vueJ").className=estMJ?"soft":"main";
+ $("pret").textContent=moi.pret?"Je ne suis plus prêt":"Je suis prêt";
+ const mjc=`<div class="p mjc"><span class="av">${esc(ini(cfg.mj))}</span><div><div class="nm">${esc(cfg.mj)}</div><div class="st">Maître du jeu · ne joue pas</div></div><span class="mjt">MJ</span></div>`;
+ $("aMJ").innerHTML=mjc;$("jMJ").innerHTML=mjc;
+ $("nbP").textContent=L().length;$("nbPret").textContent=L().filter(p=>p.pret).length+" prêts sur "+L().length;
+ $("lAtt").innerHTML=L().map(p=>role==="mj"?`<li><button class="p" data-exp="${p.id}">${av(p)}<div><div class="nm">${esc(p.nom)}</div><div class="st ${p.pret?"ok":"ko"}">${p.pret?"Prêt":"Pas prêt"}</div></div></button></li>`:`<li class="p">${av(p)}<div><div class="nm">${esc(p.nom)}</div><div class="st ${p.pret?"ok":"ko"}">${p.pret?"Prêt":"Pas prêt"}</div></div></li>`).join("");
+ const li=p=>`${av(p)}<div><div class="nm">${esc(p.nom)}</div><div class="st">${p.vivant?"Vivant":"Éliminé"}</div></div>${S.cap===p.id?'<span class="cap">Maire</span>':""}`;
+ const mini=(p,auto)=>p.photo?`<span class="mini ${auto?"auto":""}" title="${esc(p.nom)}" style="background-image:url(${p.photo})"></span>`:`<span class="mini ${auto?"auto":""}" title="${esc(p.nom)}" style="background:${p.col}">${esc(ini(p.nom))}</span>`;
+ const chips=(t,votes,auto=[],vt=S.vt||{},anon=false)=>{const v=Object.entries(votes).filter(([,x])=>x===t).map(([k])=>+k).sort((a,b)=>(vt[a]||0)-(vt[b]||0));const nf=k=>{const c=t+"-"+k+"-"+(vt[k]||0);vusPend.add(c);return !vusChips.has(c)};const nn=v.some(nf);return (v.length?`<span class="nbv ${nn?"neu":""}">${v.length}</span>`:"")+`<div class="chips">${v.map(k=>{const n=nf(k);return anon?`<span class="dot ${n?"neu":""}" title="Vote anonyme"></span>`:mini(P(k),auto.includes(k)).replace('class="mini ','class="mini '+(n?"neu ":""))}).join("")}</div>`};
+ const aVote=p=>S.votes[p.id]!==undefined?'<span class="avote">A voté</span>':"";
+ $("jList").innerHTML=L().map(p=>`<li class="p ${p.vivant?"":"dead"} ${S.cap===p.id?"maire":""}">${li(p)}</li>`).join("");
+ $("mList").innerHTML=L().map(p=>`<li><button class="p ${p.vivant?"":"dead"} ${S.cap===p.id?"maire":""}" data-mj="${p.id}">${li(p)}${S.vote?aVote(p)+chips(p.id,S.votes):""}</button></li>`).join("");
+ const pz=S.pause?'<div class="paused">Partie en pause : le maître du jeu reprendra bientôt.</div>':"";$("jPause").innerHTML=pz;$("mPause").innerHTML=pz;
+ phaseBox($("jPhase"),"jTitre","jTimer");phaseBox($("mPhase"),"mTitre","mTimer");
+ // joueur
+ let act,vh="";
+ if(moi.exclu)act=S.lance?"Le maître du jeu vous a retiré de la partie. Vous pourrez revenir quand une nouvelle partie commencera.":"Le maître du jeu vous a retiré du salon. Vous pouvez revenir avec le code secret.";
+ else if(S.pause)act="Attendez la reprise.";
+ else if(!moi.vivant)act="Vous êtes éliminé : vous restez avec le village, sans voter.";
+ else if(S.vote)act=S.vote==="cap"?"Élisez votre maire.":"Votez contre le joueur que vous soupçonnez.";
+ else act=S.phase==="night"?"Fermez les yeux et écoutez le maître du jeu.":"Discutez avec le village.";
+ $("jAct").textContent=act;
+ const tOn=!!(tick||S.timer>0||S.timerFini)&&S.tVis!==false;
+ $("mTVis").setAttribute("aria-checked",S.tVis!==false);$("mTVisE").innerHTML=S.tVis!==false?'<strong class="st ok">Oui</strong> : le temps s\'affiche en grand chez les joueurs.':'<strong class="st ko">Non</strong> : seul le MJ voit le minuteur.';$("jTimeCard").hidden=!tOn;if(tOn){const s=Math.max(S.timer,0);$("jCount").textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;$("jCount").classList.toggle("zero",!!S.timerFini);$("jTimeEtat").textContent=S.timerFini?"Temps écoulé !":tick?"":"En pause"}
+ const sk=$("sky"),onJ=["joueur","mj"].includes(location.hash.slice(1));const estJ=location.hash.slice(1)==="joueur";if(estJ){if(phaseVu&&phaseVu!==S.phase)voile(S.phase==="night"?"La nuit tombe…":"Le jour se lève…");phaseVu=S.phase}{const av=sk.classList.contains("day"),ap=S.phase==="day";if(onJ&&sk.classList.contains("on")&&av!==ap)bascule(ap)}sk.classList.toggle("on",onJ);sk.classList.toggle("day",S.phase==="day");document.body.classList.toggle("sky",onJ);
+ const vOk=S.vote&&moi.vivant&&!moi.exclu;
+ $("jVoteT").textContent=S.vote?(S.vote==="cap"?"Élection du maire":"Vote du village"):"Village";$("jVoteCard").classList.toggle("open",!!S.vote);
+ let info="";
+ if(S.vote&&!moi.exclu){const mien=S.votes[S.moi];const bloq=mien!==undefined&&cfg.modif==="non";const vu=p=>(cfg.mode==="anonyme"?"":aVote(p))+(cfg.mode==="visible"?chips(p.id,S.votes):cfg.mode==="anonyme"?chips(p.id,S.votes,[],S.vt||{},true):"");
+  info=vOk?`<p class="hint">${bloq?"":"Touchez le joueur de votre choix. "}${esc(modeTxt())}</p>`:`<p class="aide">Vous êtes éliminé : vous suivez le vote mais vous ne pouvez plus voter.</p>`;
+  $("jList").innerHTML=L().map(p=>p.vivant&&vOk&&bloq?`<li class="p ${S.cap===p.id?"maire":""} ${mien===p.id?"choisi":""}">${li(p)}${mien===p.id?'<span class="avote" style="background:var(--acc);left:auto;right:-6px">Votre vote</span>':""}${vu(p)}</li>`:p.vivant&&vOk?`<li><button class="p ${S.cap===p.id?"maire":""}" data-vote="${p.id}" aria-pressed="${mien===p.id}">${li(p)}${vu(p)}</button></li>`:`<li class="p ${p.vivant?"":"dead"} ${S.cap===p.id?"maire":""}">${li(p)}${p.vivant?vu(p):""}</li>`).join("");
+  if(vOk&&mien!==undefined)vh+=`<p style="margin-top:14px"><span class="tag">Vote enregistré : ${esc(P(mien).nom)}</span></p>`;
+  vh+=`<p class="hint" style="margin-top:12px">${Object.keys(S.votes).length} vote(s) sur ${L().filter(p=>p.vivant).length}. ${cfg.mode==="visible"?"Les photos des votants s'affichent sous leur cible.":cfg.mode==="anonyme"?"Vote anonyme : une pastille noire par voix, sans savoir qui a voté.":"Seul le résultat final sera annoncé."}</p>`;
+ } else if(!moi.exclu&&!S.vote){info=`<p class="aide">Aucun vote en cours. Pour tester : allez dans « Vue MJ », cliquez sur « Ouvrir le vote », puis revenez ici.</p>`}
+ if(moi.exclu)info=`<p class="aide">${esc(moi.nom)} a été expulsé : il ne peut pas voter ni revenir avant la fin de la partie. Pour tester le vote, choisissez un autre joueur ci-dessus.</p>`;
+ info=`<p class="hint" style="margin:0 0 8px"><label for="jMoi" style="display:inline;margin:0">Aperçu : vous êtes </label><select id="jMoi" style="width:auto;min-height:36px;padding:4px 8px">${S.players.map(p=>`<option value="${p.id}" ${p.id===S.moi?"selected":""}>${esc(p.nom)}${p.exclu?" (expulsé)":!p.vivant?" (éliminé)":""}</option>`).join("")}</select></p>`+info;
+ const D=S.dernier;$("jRes").hidden=!D||!!S.vote;
+ const resHTML=D?(()=>{const cnt={};Object.values(D.votes).forEach(t=>{if(t!==null&&t!==undefined)cnt[t]=(cnt[t]||0)+1});const rk=Object.entries(cnt).map(([k,n])=>[+k,n]).sort((a,b)=>b[1]-a[1]);const max=rk.length?rk[0][1]:0;const tops=rk.filter(r=>r[1]===max),rest=rk.filter(r=>r[1]<max);const sec=D.mode==="resultat";
+  const big=p=>p.photo?`<span class="rbig" style="background-image:url(${p.photo})"></span>`:`<span class="rbig" style="background:${p.col}">${esc(ini(p.nom))}</span>`;
+  return `<p class="rlab">${D.typ==="Élection du maire"?"Élection du maire":"Vote du village"} · résultat</p>`+(!max?'<p class="rname">Aucune voix</p>':`<div class="rtops">${tops.map(([id,n])=>`<div class="rtop">${big(P(id))}<div><div class="rname">${esc(P(id).nom)}</div><div class="rvx">${n} voix</div></div></div>`).join(tops.length>1?'<span class="rvs">égalité</span>':"")}</div>`)
+  +(D.suite?`<p class="rsuite">${esc((s=>s.charAt(0).toUpperCase()+s.slice(1))(D.suite.replace(/^Égalité : /,"")))}</p>`:(D.typ==="Élection du maire"&&tops.length===1&&max?`<p class="rsuite">${esc(P(tops[0][0]).nom)} devient maire.</p>`:""))
+  +(sec?(rest.length?`<div class="rrest">${rest.map(([id,n])=>`<div class="rrow">${mini(P(id))}<span class="rrn">${esc(P(id).nom)}</span><span class="rrv">${n}</span></div>`).join("")}</div>`:""):`<p class="rlab" style="margin:24px 0 10px">${D.mode==="anonyme"?"Nombre de voix (vote anonyme)":"Qui a voté pour qui"}</p><ul class="players" style="text-align:start">${L().map(p=>`<li class="p ${p.vivant?"":"dead"} ${S.cap===p.id?"maire":""} ${tops.some(t=>t[0]===p.id)?"choisi":""}">${li(p)}${chips(p.id,D.votes,D.auto,D.vt||{},D.mode==="anonyme")}</li>`).join("")}</ul>`)
+  +(!sec&&D.mode!=="anonyme"&&D.auto.length?'<p class="hint rnote">Contour jaune : n\'a pas voté à temps, vote automatique pour soi-même.</p>':"")+(sec?'<p class="hint rnote">Les votes individuels restent secrets.</p>':"")})():"";
+ if(D&&!S.vote)setH($("jRes"),resHTML,true);
+ $("jVoteInfo").innerHTML=info;$("jVote").innerHTML=vh;
+ $("jExclu").innerHTML=!moi.exclu?"":S.lance?`<div class="card" style="margin-top:20px;border-color:var(--acc)"><p>Vous avez été expulsé pendant la partie. Vous ne pouvez pas revenir avant la fin : attendez que le MJ relance une nouvelle partie.</p><button class="main" id="revenir" disabled>Revenir dans le salon</button></div>`:`<div class="card" style="margin-top:20px;border-color:var(--acc)"><p>Vous avez été expulsé. La partie n'a pas commencé : vous pouvez revenir.</p><button class="main" id="revenir">Revenir dans le salon</button></div>`;
+ $("mHist").innerHTML=S.hist.map(h=>`<li>${h}</li>`).join("")||'<li class="hint">Rien pour l\'instant.</li>';
+ $("fHist").innerHTML=S.hist.map(h=>`<li>${h}</li>`).join("");
+ // mj
+ $("mPh").setAttribute("aria-checked",S.phase==="night");$("mPhEtat").textContent=S.phase==="night"?"C'est la nuit":"C'est le jour";$("mPhAct").textContent=S.phase==="night"?"Touchez pour faire lever le soleil":"Touchez pour faire tomber la nuit";
+ $("mAnon").setAttribute("aria-checked",cfg.mode==="anonyme");$("mAnonE").innerHTML=cfg.mode==="anonyme"?'<strong class="st ok">Oui</strong> : une pastille noire par voix, on voit le nombre de votes mais pas qui a voté.':'<strong class="st ko">Non</strong>';
+ $("mModif").setAttribute("aria-checked",cfg.modif==="oui");$("mModifE").innerHTML=cfg.modif==="oui"?'<strong class="st ok">Oui</strong> : un joueur peut changer d\'avis tant que le vote est ouvert.':'<strong class="st ko">Non</strong> : le premier vote est définitif.';
+ $("mOuv").disabled=!!S.vote;$("mClo").disabled=!S.vote;
+ setH($("mRes"),S.vote?`<p><span class="tag">Vote ouvert</span> ${Object.keys(S.votes).length} / ${L().filter(p=>p.vivant).length} votants</p><span class="hint">Les photos des votants s'affichent sous leur cible dans la liste des joueurs.</span>`:(D?`<div class="jres" style="margin-top:8px">${resHTML.replace("<h2>","<h3>").replace("</h2>","</h3>")}</div>`:""),!S.vote&&!!D);
+ setTimeout(()=>{vusPend.forEach(c=>vusChips.add(c));vusPend.clear()},0);
+}
+
+function retirerVoix(p){if(!S.vote)return;const v=Object.keys(S.votes).filter(k=>S.votes[k]===p.id&&+k!==p.id);v.forEach(k=>{delete S.votes[k];if(S.vt)delete S.vt[k]});if(v.length)log(`Les ${v.length} voix contre ${esc(p.nom)} sont annulées : ces joueurs peuvent voter à nouveau.`)}
+function expulser(p){p.exclu=true;delete S.votes[p.id];retirerVoix(p);if(S.cap===p.id)S.cap=null;log(`${esc(p.nom)} a été expulsé par le maître du jeu.`)}
+function dlg(t,x,btns,sans){$("dT").textContent=t;$("dX").textContent=x;$("dB").innerHTML="";
+ (sans?btns:btns.concat([["Annuler",null]])).forEach(([l,f,k],i)=>{const b=document.createElement("button");b.textContent=l;b.className=k||(i===0&&f?"main":"soft");b.onclick=()=>{$("dlg").classList.remove("on");f&&f();render()};$("dB").append(b)});
+ $("dlg").classList.add("on");$("dB").firstChild.focus()}
+
+function cloture(){const vivants=L().filter(p=>p.vivant);
+ const auto=vivants.filter(p=>S.votes[p.id]===undefined);auto.forEach(p=>{S.votes[p.id]=p.id;S.vt=S.vt||{};S.vt[p.id]=S.seq=(S.seq||0)+1});const c=count();
+ const reel=Object.fromEntries(Object.entries(c));const max=Math.max(0,...Object.values(reel));const top=Object.keys(reel).filter(k=>reel[k]===max);
+ const abst=auto.length;
+ let res;if(!max)res="Aucune voix";else if(top.length===1)res=`${P(top[0]).nom} (${max} voix)`;else res="Égalité entre "+top.map(t=>P(t).nom).join(", ");
+ const det=cfg.mode==="resultat"?"":" — "+Object.entries(S.votes).filter(([,t])=>t!==null).map(([v,t])=>`${P(v).nom} → ${P(t).nom}`).join(", ");
+ const typ=S.vote==="cap"?"Élection du maire":"Vote du village";
+ log(`${S.phase==="night"?"Nuit":"Jour"} ${S.jour} · ${typ} : ${esc(res)}${abst?` · ${abst} vote(s) automatique(s) pour soi-même (${auto.map(p=>p.nom).join(", ")})`:""}${esc(det)}`);
+ if(S.vote==="cap"&&top.length===1){S.cap=+top[0];log(`${esc(P(top[0]).nom)} devient maire.`)}
+ S.dernier={suite:top.length>1&&max?(S.cap!==null?`Égalité : le maire ${P(S.cap).nom} doit départager.`:"Égalité : sans maire, nouveau vote entre les joueurs à égalité."):"",typ,res,votes:{...S.votes},vt:{...(S.vt||{})},auto:auto.map(p=>p.id),mode:cfg.mode};
+ S.vote=null;S.votes={};
+
+}
+
+function voter(id){S.vt=S.vt||{};S.seq=S.seq||0;
+  S.votes[S.moi]=id;S.vt[S.moi]=++S.seq;render()}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.vote!==undefined&&cfg.modif==="non"){const c=P(+b.dataset.vote);dlg(`Êtes-vous sûr de vouloir voter pour ${c.nom} ?`,"Attention : ce vote ne pourra pas être modifié.",[["Oui",()=>voter(c.id),"main"],["Non",null,"soft"]],true);return}
+ if(b.dataset.vote!==undefined){voter(+b.dataset.vote)}
+ if(b.id==="revenir"){const m=P(S.moi);m.exclu=false;log(`${esc(m.nom)} revient dans le salon.`);render();return}
+ if(b.dataset.exp!==undefined){const p=P(+b.dataset.exp);dlg(p.nom,"Expulser ce joueur du salon ? Les autres continuent normalement. La partie n'a pas commencé : il pourra revenir avec le code secret.",[["Expulser",()=>expulser(p)]])}
+ if(b.dataset.mj!==undefined){const p=P(+b.dataset.mj);
+  dlg(p.nom,"Que voulez-vous faire ? Cette action sera visible par tous.",[
+   [p.vivant?"Marquer éliminé":"Ressusciter",()=>{snap();p.vivant=!p.vivant;log(`${esc(p.nom)} ${p.vivant?"est ressuscité":"est éliminé"}.`);if(!p.vivant){delete S.votes[p.id];retirerVoix(p);if(S.cap===p.id){S.cap=null;log(`${esc(p.nom)} n'est plus maire.`)}}},p.vivant?"main":"vert"],
+   ["Expulser de la partie",()=>{snap();expulser(p)}],
+   ...(p.vivant&&S.cap!==p.id?[["Désigner maire",()=>{snap();S.cap=p.id;log(`${esc(p.nom)} devient maire.`)}]]:[])])}
+});
+$("pret").onclick=()=>{P(S.moi).pret=!P(S.moi).pret;render()};
+$("copier").onclick=async()=>{try{await navigator.clipboard.writeText("https://exemple.fr/salon/LUNE-7KQ4");$("copOk").textContent="Lien copié"}catch{$("copOk").textContent="Copie impossible ici"}};
+$("lancer").onclick=()=>dlg("Lancer la partie ?","Les entrées seront verrouillées : plus personne ne pourra rejoindre.",[["Lancer",()=>{S.lance=true;log("La partie commence. La nuit tombe sur le village.");location.hash="mj"}]]);
+const ciel='<span class="dn-sky"><i class="st1"></i><i class="st2"></i><i class="st3"></i><i class="cl1"></i><i class="cl2"></i></span><span class="dn-knob"><span class="dn-crater"></span></span>';
+const voile=t=>{const v=$("voile"),nuit=t.startsWith("La nuit");v.textContent=t;v.style.background=t.startsWith("La nuit")?"radial-gradient(circle,#141a3ccc,#05061aee)":"radial-gradient(circle,#ffe9a8cc,#f0a35eee)";v.classList.remove("go");void v.offsetWidth;v.classList.add("go")};
+$("mPh").onclick=()=>{snap();voile(S.phase==="night"?"Le jour se lève…":"La nuit tombe…");S.dernier=null;if(S.phase==="night"){S.phase="day";if(S.dejaJour)S.jour++;S.dejaJour=true}else{S.phase="night"}log(`${S.phase==="day"?"Le jour se lève":"La nuit tombe"} (${S.phase==="day"?"Jour":"Nuit"} ${S.jour}).`);render()};
+function run(){clearInterval(tick);S.timerFini=false;tick=setInterval(()=>{S.timer--;if(S.timer<=0){S.timer=0;clearInterval(tick);tick=null;S.timerFini=true;try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch{}majBoutons()}render()},1000)}
+const fill=(el,n)=>{el.innerHTML='<div class="pad"></div>'+Array.from({length:n},(_,i)=>`<div>${String(i).padStart(2,"0")}</div>`).join("")+'<div class="pad"></div>'};
+fill($("wMin"),1000);fill($("wSec"),60);
+const wv=el=>el.dataset.v!==undefined?+el.dataset.v:Math.round(el.scrollTop/44);
+const wMax={wMin:999,wSec:59};
+const wSet=(id,v)=>{const el=$(id);v=Math.max(0,Math.min(wMax[id],v));el.dataset.v=v;el.scrollTo({top:v*44,behavior:"smooth"});el.querySelectorAll("div").forEach((d,i)=>d.classList.toggle("sel",i-1===v))};
+["wMin","wSec"].forEach(id=>{const el=$(id);let lock=0,t=null;
+ el.addEventListener("keydown",e=>{const d=e.key==="ArrowDown"?1:e.key==="ArrowUp"?-1:0;if(d){e.preventDefault();wSet(id,wv(el)+d)}});
+ el.addEventListener("wheel",e=>{e.preventDefault();const n=Date.now();if(n-lock<90)return;lock=n;wSet(id,wv(el)+Math.sign(e.deltaY))},{passive:false});
+ el.addEventListener("click",e=>{const d=e.target.closest(".wheel div:not(.pad)");if(d)wSet(id,[...el.children].indexOf(d)-1)});
+ el.addEventListener("scroll",()=>{clearTimeout(t);t=setTimeout(()=>{const v=wv(el);if(+el.dataset.v!==v)wSet(id,v)},120)})});
+document.addEventListener("click",e=>{const b=e.target.closest(".wb");if(b)wSet(b.dataset.w,wv($(b.dataset.w))+ +b.dataset.d)});
+const majBoutons=()=>{const on=tick||S.timer>0||S.timerFini;$("wheels").style.display=on?"none":"";$("mCount").style.display=on?"":"none";$("mGo").textContent=S.timer>0&&!tick?"Reprendre":"Démarrer";$("mGo").style.display=tick?"none":"";$("mStop").style.display=tick?"":"none"};
+$("mGo").onclick=()=>{if(!(S.timer>0&&!tick)){S.timer=wv($("wMin"))*60+wv($("wSec"))}$("mTErr").textContent=S.timer>0?"":"Réglez d'abord un temps en faisant tourner les roues.";if(S.timer>0)run();render();majBoutons()};
+$("mStop").onclick=()=>{clearInterval(tick);tick=null;render();majBoutons()};
+$("mRaz").onclick=()=>{clearInterval(tick);tick=null;S.timer=0;S.timerFini=false;render();majBoutons()};
+majBoutons();
+let simT=[];
+function simuler(){simT.forEach(clearTimeout);simT=[];const autres=L().filter(p=>p.vivant&&p.id!==S.moi);const susp=autres.sort(()=>Math.random()-.5).slice(0,3);
+ autres.forEach((p,i)=>simT.push(setTimeout(()=>{const q=P(p.id);if(!S.vote||!q.vivant||q.exclu||q.id===S.moi||S.votes[p.id]!==undefined||Math.random()<.15)return;const ok=x=>{const y=P(x.id);return y.vivant&&!y.exclu&&y.id!==p.id};let c=(Math.random()<.8?susp:L()).filter(ok);if(!c.length)c=L().filter(ok);if(!c.length)return;const t=c[Math.floor(Math.random()*c.length)].id;S.votes[p.id]=t;S.vt=S.vt||{};S.vt[p.id]=S.seq=(S.seq||0)+1;render()},800+i*900)))}
+$("mOuv").onclick=()=>{S.vote=$("mType").value;S.votes={};S.vt={};S.dernier=null;simuler();render()};
+$("mClo").onclick=()=>dlg("Clôturer le vote ?","Les joueurs qui n'ont pas encore voté voteront automatiquement pour eux-mêmes.",[["Clôturer",()=>{snap();cloture()}]]);
+$("mFin").onclick=()=>dlg("Terminer la partie ?","Tous les joueurs verront l'écran de fin.",[["Terminer",()=>{log("Fin de partie.");location.hash="fin"}]]);
+const nouvelle=()=>{simT.forEach(clearTimeout);clearInterval(tick);tick=null;const keep=S.players.map(p=>({...p,vivant:true,exclu:false,parti:false}));S=init();S.players=keep;S.lance=true;phaseVu=null;log("Nouvelle partie : la nuit tombe sur le village.")};
+$("mBas").onclick=()=>{const o=$("mHist");o.scrollTo({top:o.scrollHeight,behavior:"smooth"});(o.lastElementChild||o).scrollIntoView({behavior:"smooth",block:"end"})};
+$("mRelance").onclick=()=>dlg("Êtes-vous sûr de vouloir relancer la partie ?","Une nouvelle partie commence tout de suite avec les mêmes joueurs : tout le monde revit, le maire, les votes, le minuteur et l'historique sont remis à zéro.",[["Oui, relancer",nouvelle,"main"],["Non",null,"soft"]],true);
+$("mQuit").onclick=()=>dlg("Êtes-vous sûr de vouloir quitter la partie ?","Vous êtes le MJ : si vous quittez, la partie s'arrête pour tous les joueurs et le salon est fermé.",[["Oui, quitter",()=>{simT.forEach(clearTimeout);clearInterval(tick);tick=null;S=init();location.hash="accueil"},"main"],["Non",null,"soft"]],true);
+$("jQuit").onclick=()=>dlg("Êtes-vous sûr de vouloir quitter la partie ?","Vous sortirez du salon. Les autres joueurs continuent sans vous.",[["Oui, quitter",()=>{const m=P(S.moi);m.exclu=true;m.parti=true;delete S.votes[m.id];retirerVoix(m);if(S.cap===m.id)S.cap=null;log(`${esc(m.nom)} a quitté la partie.`);location.hash="accueil"},"main"],["Non",null,"soft"]],true);
+$("fQuit").onclick=()=>dlg("Êtes-vous sûr de vouloir quitter la partie ?","Vous retournerez à l'accueil.",[["Oui, quitter",()=>{simT.forEach(clearTimeout);clearInterval(tick);tick=null;S=init();location.hash="accueil"},"main"],["Non",null,"soft"]],true);
+$("rejouer").onclick=()=>dlg("Êtes-vous sûr de vouloir relancer la partie ?","Tout le monde retourne en salle d'attente avec les mêmes joueurs. Le maire, les votes et l'historique seront remis à zéro.",[["Oui, rejouer",()=>{const keep=S.players.map(p=>({...p,vivant:true,pret:false,exclu:false,parti:false}));S=init();S.players=keep;location.hash="attente"},"main"],["Non",null,"soft"]],true);
+$("fCreer").onsubmit=e=>{e.preventDefault();cfg={mj:$("cPseudo").value.trim()||"MJ",nom:$("cNom").value||"Salon",mode:cfg.mode||"visible",modif:cfg.modif||"oui"};role="mj";location.hash="attente"};
+let photo=null,flux=null;
+const setPhoto=u=>{photo=u;const pv=$("rPrev");pv.textContent="";pv.style.background=`center/cover url(${u})`;$("rErr").textContent=""};
+const stopCam=()=>{flux&&flux.getTracks().forEach(t=>t.stop());flux=null;$("camBox").style.display="none"};
+$("rCam").onclick=async()=>{try{flux=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});$("camV").srcObject=flux;$("camBox").style.display="block"}
+ catch{$("rErr").textContent="La caméra n'a pas pu s'ouvrir (accès refusé ou bloqué dans cet aperçu). Vous pouvez choisir une image juste en dessous.";$("camAlt").open=true}};
+$("camShot").onclick=()=>{const v=$("camV"),s=Math.min(v.videoWidth,v.videoHeight);if(!s)return;const c=document.createElement("canvas");c.width=c.height=320;const x=c.getContext("2d");x.translate(320,0);x.scale(-1,1);x.drawImage(v,(v.videoWidth-s)/2,(v.videoHeight-s)/2,s,s,0,0,320,320);setPhoto(c.toDataURL("image/jpeg",.8));stopCam()};
+$("camStop").onclick=stopCam;
+$("rPhoto").onchange=()=>{const f=$("rPhoto").files[0];if(!f)return;const r=new FileReader();r.onload=()=>setPhoto(r.result);r.readAsDataURL(f)};
+$("fRej").onsubmit=e=>{e.preventDefault();if(!photo){$("rErr").textContent="Ajoutez une photo pour entrer dans le salon.";return}const n=$("rPseudo").value.trim();if(n){S.players[S.moi].nom=n}S.players[S.moi].photo=photo;stopCam();role="joueur";location.hash="attente"};
+let rTab=null;
+$("tMJ").onclick=()=>{rTab="mj";render()};$("tJ").onclick=()=>{rTab="joueur";render()};
+document.addEventListener("change",e=>{if(e.target.id==="jMoi"){S.moi=+e.target.value;render()}});
+$("mTVis").onclick=()=>{S.tVis=S.tVis===false;render()};
+$("mAnon").onclick=()=>{cfg.mode=cfg.mode==="anonyme"?"visible":"anonyme";log(`Le MJ a ${cfg.mode==="anonyme"?"activé":"désactivé"} le vote anonyme.`);render()};
+$("mModif").onclick=()=>{cfg.modif=cfg.modif==="oui"?"non":"oui";log(`Le MJ a ${cfg.modif==="oui"?"autorisé":"interdit"} le changement de vote.`);render()};
+$("razDemo").onclick=()=>{try{localStorage.removeItem("lg-maquette")}catch{}location.hash="accueil";location.reload()};
+$("tousPrets").onclick=()=>{L().forEach(p=>p.pret=true);render()};
+$("lienRegles").onclick=()=>{rTab=null};
+$("vueMJ").onclick=()=>{role="mj";render()};$("vueJ").onclick=()=>{role="joueur";render()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("dlg").classList.remove("on")});
+try{const d=JSON.parse(localStorage.getItem("lg-maquette")||"null");if(d){S={...d.S,undo:[]};cfg=d.cfg;if(cfg.mode!=="anonyme")cfg.mode="visible";role=d.role;S.timerFini=false;S.timer=0}}catch{}
+addEventListener("hashchange",nav);nav();
+}
+</script>
+</body>
+</html>
