@@ -5,7 +5,23 @@
 "use strict";
 const SB_URL = "https://bcwwnjtibkrrczvwlkbs.supabase.co";
 const SB_KEY = "sb_publishable_jHcuzJdQ102ugMnvo_zOYg_8aLtUcmB";
-const sb = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+// Horloge : certains appareils (ex. iPad) n'ont pas exactement la même heure que le serveur.
+// On mesure l'écart grâce à l'heure renvoyée par le serveur à chaque échange, pour que le
+// minuteur affiche le même temps sur tous les appareils.
+let decalage = 0, dMin = -Infinity, dMax = Infinity;  // millisecondes : heure du serveur moins heure de l'appareil
+const fetchHorloge = async (...a) => {
+  const t0 = Date.now(), r = await fetch(...a), t1 = Date.now(), d = Date.parse(r.headers.get("date") || "");
+  if (d) {
+    // L'heure du serveur (à la seconde près) encadre l'écart ; chaque échange resserre l'encadrement.
+    let lo = Math.max(dMin, d - t1), hi = Math.min(dMax, d + 1000 - t0);
+    if (lo > hi) { lo = d - t1; hi = d + 1000 - t0; }  // l'heure de l'appareil a changé : on repart de zéro
+    dMin = lo; dMax = hi; decalage = (lo + hi) / 2;
+  }
+  return r;
+};
+// Lit une date du serveur de façon fiable sur tous les navigateurs (Safari compris).
+const lireDate = t => Date.parse(String(t).replace(" ", "T").replace(/(\.\d{3})\d+/, "$1").replace(/([+-]\d\d)$/, "$1:00"));
+const sb = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true }, global: { fetch: fetchHorloge } });
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -167,7 +183,7 @@ $("retourPartie").onclick = () => { location.hash = vueAuto() || "accueil"; };
 // ---------------------------------------------------------------- minuteur
 function resteMinuteur() {
   if (!salon) return 0;
-  if (salon.minuteur_fin) return Math.max(0, Math.ceil((new Date(salon.minuteur_fin) - Date.now()) / 1000));
+  if (salon.minuteur_fin) return Math.max(0, Math.ceil((lireDate(salon.minuteur_fin) - (Date.now() + decalage)) / 1000));
   return salon.minuteur_reste || 0;
 }
 function majMinuteur() {
@@ -296,7 +312,8 @@ function render() {
   $("mHist").innerHTML = h || '<li class="hint">Rien pour l\'instant.</li>';
   $("fHist").innerHTML = h; $("fHist").hidden = !mj;
   $("rejouer").style.display = mj ? "" : "none";
-  $("fAttente").textContent = mj ? "" : "Le maître du jeu peut relancer une partie avec les mêmes joueurs : restez sur cette page.";
+  $("fAttente").hidden = mj;
+  $("fQuit").textContent = mj ? "Fermer le salon" : "Quitter le salon";
   majMinuteur();
 }
 

@@ -200,6 +200,7 @@ body.sky main{padding-bottom:30vh}body.sky footer{background:#16131de6}
 @keyframes pop{from{transform:scale(0) rotate(-40deg);opacity:0}}
 .nbv{display:inline-block}.nbv.neu{animation:pop .4s ease}
 .jvote.open{animation:appel 2.2s ease-in-out infinite}
+.attenteMJ{display:flex;flex-direction:column;gap:6px;max-width:460px;margin:22px auto;padding:16px 18px;border:1px solid #e9c66a66;border-radius:14px;background:#e9c66a14;animation:appelD 2.4s ease-in-out infinite}.attenteMJ[hidden]{display:none}.attenteMJ strong{color:#e9c66a;font-size:1.1rem}.attenteMJ span{color:inherit;opacity:.85}.attenteMJ .pts i{font-style:normal;animation:blink 1.2s infinite}.attenteMJ .pts i:nth-child(2){animation-delay:.2s}.attenteMJ .pts i:nth-child(3){animation-delay:.4s}@keyframes appelD{50%{box-shadow:0 0 24px #e9c66a33}}
 @keyframes appel{50%{box-shadow:0 0 40px #d14b4b88}}
 .revele{animation:revele .8s cubic-bezier(.2,.8,.3,1.2)}
 .revele .rbig{animation:rbig 1s .25s cubic-bezier(.3,1.5,.5,1) backwards}
@@ -437,7 +438,7 @@ body.sky main{padding-bottom:30vh}body.sky footer{background:#16131de6}
     <h1>Fin de partie</h1>
     <p class="hint">Merci d'avoir joué. Le village retrouve le calme.</p>
     <ol class="hist" id="fHist" style="text-align:start;max-width:520px;margin:20px auto"></ol>
-    <p class="hint" id="fAttente"></p>
+    <div class="attenteMJ" id="fAttente" hidden><strong>Restez sur cette page <span class="pts"><i>.</i><i>.</i><i>.</i></span></strong><span>Le maître du jeu peut relancer une partie avec les mêmes joueurs. Vous serez ramené tout seul dans la salle d'attente, sans rien faire.</span></div>
     <button class="main" id="rejouer">Rejouer ensemble</button>
     <button class="soft" id="fQuit">Quitter</button>
   </div>
